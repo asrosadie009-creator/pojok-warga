@@ -35,7 +35,7 @@
        TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI
        ========================================================= -->
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzKeTqXa-OR4k89x9RxygaQAg7SbxAj6dGESBt7uPKr7V6dynNlJ8CfUhj17VolbeG0/exec";
+    const API_URL = "TEMPEL_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI";
   </script>
 
   <!-- TOP BAR: KALENDER & JAM REAL-TIME -->
@@ -113,16 +113,12 @@
 
     <!-- HALAMAN BERANDA -->
     <section id="view-beranda" class="space-y-6">
-      <!-- INFO HARGA PASAR DINAMIS -->
       <div id="marketInfoGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
 
-      <!-- HEADLINE UTAMA -->
       <div id="heroContainer">
-        <!-- Skeleton Loading Awal -->
         <div class="animate-pulse bg-[#0B2249] rounded-2xl h-64 sm:h-80 w-full border border-white/10"></div>
       </div>
 
-      <!-- DAFTAR BERITA -->
       <div>
         <div class="flex items-center justify-between mb-3">
           <h2 id="sectionHeading" class="text-sm md:text-base font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
@@ -333,7 +329,6 @@
     let isAdminMode = false;
     let compressedBase64Photo = '';
 
-    // JAM & KALENDER DIGITAL REAL-TIME (WIB)
     function startLiveClock() {
       const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
       const bulanList = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -695,16 +690,23 @@
       if (kabarId) openArticle(kabarId);
     }
 
+    function getShareableLink() {
+      if (!activeArticleId) return window.location.origin;
+      return `${window.location.origin}/share?kabar=${encodeURIComponent(activeArticleId)}&site=${encodeURIComponent(window.location.origin)}`;
+    }
+
     function shareToWhatsApp() {
       const item = allNews.find(n => n.id === activeArticleId);
       if (!item) return;
-      const text = `*${item.title}*\n📍 ${item.location}\n\nBaca selengkapnya di Pojok Warga:\n${window.location.href}`;
+      const shareUrl = getShareableLink();
+      const text = `*${item.title}*\n📍 ${item.location}\n\nBaca selengkapnya di Pojok Warga:\n${shareUrl}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
 
     function shareCurrentArticle() {
-      navigator.clipboard.writeText(window.location.href).then(() => {
-        alert('Tautan Pojok Warga berhasil disalin!');
+      const shareUrl = getShareableLink();
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        alert('Tautan berita dengan pratinjau foto berhasil disalin!');
       });
     }
 
