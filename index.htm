@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POJOK WARGA — Suara Kampung, Kabar Nyata Untuk Dunia</title>
+  <meta name="description" content="Portal berita warga menyajikan info kampung, peristiwa lokal, ekonomi rakyat, literasi & pemuda, serta ragam potensi daerah." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #071936;
+      color: #F8FAFC;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: inline-flex;
+      white-space: nowrap;
+      animation: marquee 28s linear infinite;
+    }
+    .animate-marquee:hover { animation-play-state: paused; }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10">
+
+  <!-- =========================================================
+       TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI
+       ========================================================= -->
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzTKCIQcEdrei55GK2HG58o5Fh4FyU5JFQvyH3mNt48hTdWryllBVDN87yIpHBrhby2/exec";
+  </script>
+
+  <!-- HEADER UTAMA -->
+  <header class="sticky top-0 z-40 bg-[#051229]/95 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchNav('beranda')">
+        <div class="w-9 h-9 rounded-lg bg-[#FFD200] text-[#051229] font-extrabold flex items-center justify-center text-lg shadow">
+          PW
+        </div>
+        <div>
+          <h1 class="font-extrabold tracking-tight text-base md:text-lg leading-none text-white">
+            POJOK <span class="text-[#FFD200]">WARGA</span>
+          </h1>
+          <p class="text-[10px] text-slate-400 tracking-wider uppercase mt-0.5">Suara Kampung • Kabar Nyata</p>
+        </div>
+      </div>
+
+      <!-- Pencarian -->
+      <div class="flex-1 max-w-md">
+        <div class="relative">
+          <input id="searchInput" type="text" placeholder="Cari kabar warga, kampung, topik..."
+            oninput="renderAll()"
+            class="w-full bg-white/10 border border-white/15 rounded-full pl-9 pr-4 py-1.5 text-xs md:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#FFD200]" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Tombol Kirim Kabar Desktop -->
+      <button onclick="switchNav('kirim')" class="hidden md:flex items-center gap-1.5 bg-[#FFD200] hover:bg-yellow-300 text-[#051229] font-bold text-xs px-3.5 py-2 rounded-full transition">
+        <span>+ Kirim Kabar</span>
+      </button>
+    </div>
+
+    <!-- TICKER SEKILAS INFO WARGA -->
+    <div class="bg-[#0B2552] border-t border-white/10 py-1.5 px-4 overflow-hidden flex items-center gap-3">
+      <span class="bg-[#FFD200] text-[#051229] text-[10px] font-extrabold px-2 py-0.5 rounded uppercase shrink-0">
+        SEKILAS WARGA
+      </span>
+      <div class="overflow-hidden relative w-full">
+        <div id="tickerContent" class="animate-marquee text-xs text-slate-200 gap-8">
+          <span>Memuat kabar terbaru dari warga...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB KATEGORI POJOK WARGA -->
+    <nav id="categoryTabs" class="max-w-6xl mx-auto px-4 flex gap-5 overflow-x-auto no-scrollbar border-t border-white/5 text-xs font-bold tracking-wide">
+      <button onclick="setCategory('TERBARU')" data-cat="TERBARU" class="cat-btn py-3 border-b-2 border-[#FFD200] text-white shrink-0">TERBARU</button>
+      <button onclick="setCategory('INFO WARGA')" data-cat="INFO WARGA" class="cat-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">INFO WARGA</button>
+      <button onclick="setCategory('PERISTIWA')" data-cat="PERISTIWA" class="cat-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">PERISTIWA</button>
+      <button onclick="setCategory('EKONOMI RAKYAT')" data-cat="EKONOMI RAKYAT" class="cat-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">EKONOMI RAKYAT</button>
+      <button onclick="setCategory('LITERASI & PEMUDA')" data-cat="LITERASI & PEMUDA" class="cat-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">LITERASI & PEMUDA</button>
+      <button onclick="setCategory('RAGAM KAMPUNG')" data-cat="RAGAM KAMPUNG" class="cat-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">RAGAM KAMPUNG</button>
+    </nav>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-6xl mx-auto px-4 pt-5">
+
+    <!-- HALAMAN BERANDA -->
+    <section id="view-beranda" class="space-y-6">
+      <!-- Info Pasar & Hasil Bumi Lokal -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+        <div class="bg-[#0B2249] border border-white/10 rounded-xl p-2.5 flex justify-between items-center">
+          <span class="text-slate-400">Beras Lokal</span>
+          <span class="font-bold text-[#FFD200]">Rp14.000/kg</span>
+        </div>
+        <div class="bg-[#0B2249] border border-white/10 rounded-xl p-2.5 flex justify-between items-center">
+          <span class="text-slate-400">Gula Aren</span>
+          <span class="font-bold text-emerald-400">Rp24.000/kg</span>
+        </div>
+        <div class="bg-[#0B2249] border border-white/10 rounded-xl p-2.5 flex justify-between items-center">
+          <span class="text-slate-400">Kapulaga Kering</span>
+          <span class="font-bold text-white">Rp85.000/kg</span>
+        </div>
+        <div class="bg-[#0B2249] border border-white/10 rounded-xl p-2.5 flex justify-between items-center">
+          <span class="text-slate-400">Cuaca Lokal</span>
+          <span class="font-bold text-sky-300">Cerah Berawan</span>
+        </div>
+      </div>
+
+      <!-- HEADLINE UTAMA (HERO) -->
+      <div id="heroContainer"></div>
+
+      <!-- DAFTAR KABAR WARGA -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="sectionHeading" class="text-sm md:text-base font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-[#FFD200] rounded-full"></span> Kabar Warga Terbaru
+          </h2>
+          <button onclick="fetchNews(true)" class="text-xs text-[#FFD200] hover:underline">↻ Segarkan</button>
+        </div>
+        <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- HALAMAN SOROTAN / TERPOPULER -->
+    <section id="view-sorotan" class="hidden space-y-4">
+      <h2 class="text-lg font-extrabold text-white">Sorotan Terbanyak Dibaca Warga</h2>
+      <div id="popularNewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- HALAMAN TERSIMPAN -->
+    <section id="view-tersimpan" class="hidden space-y-4">
+      <h2 class="text-lg font-extrabold text-white">Kabar Tersimpan</h2>
+      <div id="savedNewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- HALAMAN REDAKSI / KIRIM KABAR -->
+    <section id="view-kirim" class="hidden max-w-2xl mx-auto bg-[#0B2249] border border-white/10 rounded-2xl p-5 md:p-6 space-y-4">
+      <div>
+        <span class="bg-[#FFD200] text-[#051229] text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Meja Redaksi Pojok Warga</span>
+        <h2 class="text-lg font-extrabold text-white mt-1">Publikasikan Kabar Warga ke Seluruh Dunia</h2>
+        <p class="text-xs text-slate-300">Setiap laporan yang diterbitkan di sini langsung tersimpan di server dan otomatis terbaca oleh pengunjung dari mana saja.</p>
+      </div>
+
+      <form id="publishForm" onsubmit="submitNews(event)" class="space-y-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Judul Kabar *</label>
+          <input id="inTitle" type="text" required placeholder="Contoh: Warga Kampung Cipeundeuy Gelar Lapak Baca Akhir Pekan"
+            class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Kanal Kategori *</label>
+            <select id="inCategory" class="w-full bg-[#051229] border border-white/15 rounded-xl px-3 py-2.5 text-white focus:border-[#FFD200] focus:outline-none">
+              <option value="INFO WARGA">INFO WARGA</option>
+              <option value="PERISTIWA">PERISTIWA</option>
+              <option value="EKONOMI RAKYAT">EKONOMI RAKYAT</option>
+              <option value="LITERASI & PEMUDA">LITERASI & PEMUDA</option>
+              <option value="RAGAM KAMPUNG">RAGAM KAMPUNG</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Lokasi Kejadian / Kampung *</label>
+            <input id="inLocation" type="text" required placeholder="Contoh: Desa Wangunjaya, Bungbulang"
+              class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Pewarta Warga</label>
+            <input id="inAuthor" type="text" value="Apit Sulaeman"
+              class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Tautan Foto Liputan (URL)</label>
+            <input id="inImage" type="url" placeholder="https://..."
+              class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Teras Berita (Ringkasan Singkat) *</label>
+          <textarea id="inExcerpt" rows="2" required placeholder="Tulis 1-2 kalimat inti kejadian..."
+            class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2 text-white focus:border-[#FFD200] focus:outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Isi Lengkap Laporan *</label>
+          <textarea id="inContent" rows="6" required placeholder="Ceritakan kronologi dan detail peristiwa secara lengkap. Tekan Enter untuk membuat paragraf baru..."
+            class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input id="inFeatured" type="checkbox" checked class="accent-[#FFD200] w-4 h-4" />
+            Jadikan Sorotan Utama (Headline)
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400">PIN Redaksi:</span>
+            <input id="inPin" type="password" required placeholder="2026"
+              class="w-24 bg-[#051229] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-[#FFD200] focus:outline-none" />
+          </div>
+        </div>
+
+        <button id="btnSubmitNews" type="submit"
+          class="w-full bg-[#FFD200] hover:bg-yellow-300 text-[#051229] font-extrabold py-3 rounded-xl transition shadow-lg">
+          Terbitkan ke Pojok Warga
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- MODAL BACA BERITA LENGKAP + SALIN LINK + KOMENTAR WARGA -->
+  <div id="articleModal" class="fixed inset-0 z-50 hidden bg-[#051229]/95 overflow-y-auto">
+    <div class="max-w-3xl mx-auto px-4 py-6 space-y-5">
+      <div class="flex items-center justify-between sticky top-0 bg-[#051229]/95 py-3 border-b border-white/10 z-10">
+        <button onclick="closeArticle()" class="flex items-center gap-1.5 text-xs font-bold text-[#FFD200]">
+          ← Kembali ke Beranda
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="shareCurrentArticle()" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold px-3 py-1.5 rounded-full">
+            Salin Link
+          </button>
+          <button id="modalBookmarkBtn" onclick="toggleSaveCurrent()" class="bg-white/10 text-white text-xs font-bold px-3 py-1.5 rounded-full">
+            Simpan
+          </button>
+        </div>
+      </div>
+
+      <article id="articleDetailBody" class="space-y-4"></article>
+
+      <!-- Kolom Tanggapan Warga -->
+      <div class="bg-[#0B2249] border border-white/10 rounded-2xl p-4 space-y-4">
+        <h3 class="text-sm font-extrabold text-white">Tanggapan Warga (<span id="commentCount">0</span>)</h3>
+        <form onsubmit="submitComment(event)" class="space-y-2.5">
+          <input id="comName" type="text" required placeholder="Nama Anda"
+            class="w-full bg-[#051229] border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+          <textarea id="comText" rows="2" required placeholder="Tulis tanggapan atau info tambahan..."
+            class="w-full bg-[#051229] border border-white/15 rounded-xl px-3 py-2 text-xs text-white"></textarea>
+          <button id="btnSubmitComment" type="submit" class="bg-[#FFD200] text-[#051229] font-bold text-xs px-4 py-2 rounded-lg">
+            Kirim Tanggapan
+          </button>
+        </form>
+        <div id="commentsList" class="space-y-2.5 pt-2 border-t border-white/10"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGASI BAWAH MOBILE -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#051229]/95 backdrop-blur-md border-t border-white/10 flex justify-around py-2 md:hidden text-[11px] font-semibold">
+    <button onclick="switchNav('beranda')" data-nav="beranda" class="nav-btn flex flex-col items-center text-[#FFD200]">
+      <span class="text-base">📰</span><span>Beranda</span>
+    </button>
+    <button onclick="switchNav('sorotan')" data-nav="sorotan" class="nav-btn flex flex-col items-center text-slate-400">
+      <span class="text-base">🔥</span><span>Sorotan</span>
+    </button>
+    <button onclick="switchNav('tersimpan')" data-nav="tersimpan" class="nav-btn flex flex-col items-center text-slate-400">
+      <span class="text-base">🔖</span><span>Tersimpan</span>
+    </button>
+    <button onclick="switchNav('kirim')" data-nav="kirim" class="nav-btn flex flex-col items-center text-slate-400">
+      <span class="text-base">✍️</span><span>Kirim Kabar</span>
+    </button>
+  </nav>
+
+  <script>
+    let allNews = [];
+    let allComments = [];
+    let currentCategory = 'TERBARU';
+    let activeArticleId = null;
+    let savedIds = JSON.parse(localStorage.getItem('pw_saved_ids') || '[]');
+
+    const FALLBACK_NEWS = [
+      {
+        id: 'pw-1',
+        title: 'Gotong Royong Warga Perbaiki Saluran Irigasi Sawah Jelang Musim Tanam',
+        category: 'INFO WARGA',
+        location: 'Desa Wangunjaya, Bungbulang',
+        author: 'Apit Sulaeman',
+        date: '3 Desember 2026, 22:00 WIB',
+        readTime: '3 mnt baca',
+        image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80',
+        excerpt: 'Puluhan warga turun langsung membersihkan saluran irigasi persawahan demi kelancaran pengairan lahan pertanian.',
+        content: 'Semangat kebersamaan kembali ditunjukkan warga setempat melalui kegiatan gotong royong membersihkan saluran irigasi utama persawahan.\n\nLangkah cepat ini dilakukan agar aliran air tetap lancar menjelang masa tanam padi sekaligus mencegah luapan air saat hujan deras turun.',
+        isFeatured: true,
+        views: 142
+      }
+    ];
+
+    async function fetchNews(forceAlert = false) {
+      if (!API_URL || API_URL.includes("TEMPEL_URL")) {
+        allNews = FALLBACK_NEWS;
+        renderAll();
+        checkUrlParameter();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}?action=getAll`);
+        const json = await res.json();
+        if (json.status === 'success') {
+          allNews = json.berita.length ? json.berita : FALLBACK_NEWS;
+          allComments = json.komentar || [];
+          renderAll();
+          checkUrlParameter();
+          if (forceAlert) alert('Kabar terbaru Pojok Warga berhasil dimuat!');
+        }
+      } catch (err) {
+        console.error(err);
+        if (!allNews.length) {
+          allNews = FALLBACK_NEWS;
+          renderAll();
+        }
+      }
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      switchNav('beranda');
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.classList.add('border-[#FFD200]', 'text-white');
+          btn.classList.remove('border-transparent', 'text-slate-400');
+        } else {
+          btn.classList.remove('border-[#FFD200]', 'text-white');
+          btn.classList.add('border-transparent', 'text-slate-400');
+        }
+      });
+      renderAll();
+    }
+
+    function switchNav(viewName) {
+      ['beranda', 'sorotan', 'tersimpan', 'kirim'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.classList.toggle('text-[#FFD200]', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+      if (viewName === 'sorotan') renderPopularNews();
+      if (viewName === 'tersimpan') renderSavedNews();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAll() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const filtered = allNews.filter(item => {
+        const matchCat = currentCategory === 'TERBARU' || item.category === currentCategory;
+        const matchQuery = !q || item.title.toLowerCase().includes(q) || item.excerpt.toLowerCase().includes(q) || (item.location || '').toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      const tickerEl = document.getElementById('tickerContent');
+      tickerEl.innerHTML = allNews.slice(0, 6).map(n =>
+        `<span onclick="openArticle('${n.id}')" class="cursor-pointer hover:text-[#FFD200]">• [${n.location || 'Lokal'}] ${n.title}</span>`
+      ).join(' ');
+
+      const heroContainer = document.getElementById('heroContainer');
+      const heroItem = filtered.find(n => n.isFeatured) || filtered[0];
+      if (heroItem) {
+        heroContainer.innerHTML = `
+          <div onclick="openArticle('${heroItem.id}')" class="relative rounded-2xl overflow-hidden border border-white/15 cursor-pointer group shadow-xl">
+            <img src="${heroItem.image}" alt="${heroItem.title}" class="w-full h-64 sm:h-80 md:h-96 object-cover group-hover:scale-105 transition duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#051229] via-[#051229]/60 to-transparent"></div>
+            <div class="absolute bottom-0 inset-x-0 p-4 md:p-6 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="bg-[#FFD200] text-[#051229] text-[10px] font-extrabold px-2.5 py-0.5 rounded uppercase">${heroItem.category}</span>
+                <span class="text-xs text-slate-300">📍 ${heroItem.location || 'Lokal'} • ${heroItem.date}</span>
+              </div>
+              <h2 class="text-lg sm:text-2xl font-extrabold text-white leading-snug group-hover:text-[#FFD200] transition">
+                ${heroItem.title}
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 line-clamp-2">${heroItem.excerpt}</p>
+            </div>
+          </div>
+        `;
+      } else {
+        heroContainer.innerHTML = '';
+      }
+
+      document.getElementById('sectionHeading').innerHTML = `
+        <span class="w-1.5 h-4 bg-[#FFD200] rounded-full"></span>
+        ${currentCategory === 'TERBARU' ? 'Kabar Warga Terbaru' : 'Kanal: ' + currentCategory}
+      `;
+      document.getElementById('newsGrid').innerHTML = filtered.length
+        ? filtered.map(createNewsCard).join('')
+        : `<p class="text-sm text-slate-400 col-span-full py-8 text-center">Belum ada kabar pada kanal atau pencarian ini.</p>`;
+    }
+
+    function createNewsCard(item) {
+      return `
+        <article onclick="openArticle('${item.id}')" class="bg-[#0B2249] border border-white/10 rounded-2xl overflow-hidden flex flex-col cursor-pointer hover:border-[#FFD200]/50 transition group">
+          <div class="relative h-44 overflow-hidden">
+            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            <span class="absolute top-3 left-3 bg-[#FFD200] text-[#051229] text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">
+              ${item.category}
+            </span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+            <div class="space-y-1.5">
+              <div class="text-[11px] text-slate-400">📍 ${item.location || 'Lokal'} • ${item.readTime}</div>
+              <h3 class="font-bold text-sm md:text-base text-white leading-snug group-hover:text-[#FFD200] transition line-clamp-2">
+                ${item.title}
+              </h3>
+              <p class="text-xs text-slate-300 line-clamp-2">${item.excerpt}</p>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-white/10">
+              <span>${item.date}</span>
+              <span>👁️ ${item.views || 1}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderPopularNews() {
+      const sorted = [...allNews].sort((a, b) => (b.views || 0) - (a.views || 0));
+      document.getElementById('popularNewsGrid').innerHTML = sorted.map(createNewsCard).join('');
+    }
+
+    function renderSavedNews() {
+      const list = allNews.filter(n => savedIds.includes(n.id));
+      document.getElementById('savedNewsGrid').innerHTML = list.length
+        ? list.map(createNewsCard).join('')
+        : `<p class="text-sm text-slate-400 col-span-full">Belum ada kabar yang Anda simpan.</p>`;
+    }
+
+    function openArticle(id) {
+      const item = allNews.find(n => n.id === id);
+      if (!item) return;
+      activeArticleId = id;
+
+      const newUrl = `${window.location.pathname}?kabar=${encodeURIComponent(id)}`;
+      window.history.replaceState({}, '', newUrl);
+
+      const paragraphs = (item.content || '').split('\n').filter(p => p.trim() !== '')
+        .map(p => `<p class="text-slate-200 leading-relaxed text-sm md:text-base">${p}</p>`).join('');
+
+      document.getElementById('articleDetailBody').innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="bg-[#FFD200] text-[#051229] text-xs font-extrabold px-2.5 py-0.5 rounded uppercase">${item.category}</span>
+            <span class="text-xs text-slate-400">📍 ${item.location || 'Lokal'}</span>
+          </div>
+          <h1 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">${item.title}</h1>
+          <div class="text-xs text-slate-400 flex flex-wrap gap-3">
+            <span>Pewarta: <strong class="text-white">${item.author}</strong></span>
+            <span>•</span>
+            <span>${item.date}</span>
+            <span>•</span>
+            <span>${item.readTime}</span>
+          </div>
+        </div>
+        <img src="${item.image}" alt="${item.title}" class="w-full max-h-[420px] object-cover rounded-2xl border border-white/10" />
+        <div class="space-y-4 pt-2">${paragraphs}</div>
+      `;
+
+      updateBookmarkBtn();
+      renderComments(id);
+      document.getElementById('articleModal').classList.remove('hidden');
+
+      if (API_URL && !API_URL.includes("TEMPEL_URL")) {
+        fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'addView', newsId: id })
+        }).catch(() => {});
+      }
+    }
+
+    function closeArticle() {
+      document.getElementById('articleModal').classList.add('hidden');
+      window.history.replaceState({}, '', window.location.pathname);
+      activeArticleId = null;
+    }
+
+    function checkUrlParameter() {
+      const params = new URLSearchParams(window.location.search);
+      const kabarId = params.get('kabar');
+      if (kabarId) openArticle(kabarId);
+    }
+
+    function shareCurrentArticle() {
+      const url = window.location.href;
+      navigator.clipboard.writeText(url).then(() => {
+        alert('Tautan Pojok Warga berhasil disalin! Siap dibagikan ke WhatsApp atau media sosial.');
+      });
+    }
+
+    function toggleSaveCurrent() {
+      if (!activeArticleId) return;
+      if (savedIds.includes(activeArticleId)) {
+        savedIds = savedIds.filter(id => id !== activeArticleId);
+      } else {
+        savedIds.push(activeArticleId);
+      }
+      localStorage.setItem('pw_saved_ids', JSON.stringify(savedIds));
+      updateBookmarkBtn();
+    }
+
+    function updateBookmarkBtn() {
+      const btn = document.getElementById('modalBookmarkBtn');
+      const isSaved = savedIds.includes(activeArticleId);
+      btn.textContent = isSaved ? '✓ Tersimpan' : 'Simpan';
+      btn.className = isSaved
+        ? 'bg-[#FFD200] text-[#051229] text-xs font-bold px-3 py-1.5 rounded-full'
+        : 'bg-white/10 text-white text-xs font-bold px-3 py-1.5 rounded-full';
+    }
+
+    function renderComments(newsId) {
+      const list = allComments.filter(c => c.newsId === newsId);
+      document.getElementById('commentCount').textContent = list.length;
+      document.getElementById('commentsList').innerHTML = list.length
+        ? list.map(c => `
+            <div class="bg-[#051229] p-3 rounded-xl border border-white/5 space-y-1">
+              <div class="flex justify-between text-[11px]">
+                <strong class="text-[#FFD200]">${c.nama}</strong>
+                <span class="text-slate-400">${c.waktu}</span>
+              </div>
+              <p class="text-xs text-slate-200">${c.komentar}</p>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-400">Belum ada tanggapan warga.</p>`;
+    }
+
+    async function submitComment(e) {
+      e.preventDefault();
+      if (!activeArticleId) return;
+      const nama = document.getElementById('comName').value.trim();
+      const komentar = document.getElementById('comText').value.trim();
+      const btn = document.getElementById('btnSubmitComment');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+
+      if (API_URL && !API_URL.includes("TEMPEL_URL")) {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'addComment', newsId: activeArticleId, nama, komentar })
+        });
+        await fetchNews();
+        renderComments(activeArticleId);
+      } else {
+        allComments.push({ newsId: activeArticleId, nama, komentar, waktu: 'Baru saja' });
+        renderComments(activeArticleId);
+      }
+
+      document.getElementById('comText').value = '';
+      btn.disabled = false;
+      btn.textContent = 'Kirim Tanggapan';
+    }
+
+    async function submitNews(e) {
+      e.preventDefault();
+      if (!API_URL || API_URL.includes("TEMPEL_URL")) {
+        alert('Tempelkan URL Web App Google Apps Script Anda pada kode index.html terlebih dahulu agar kabar terbit secara global!');
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitNews');
+      btn.disabled = true;
+      btn.textContent = 'Menerbitkan ke Pojok Warga...';
+
+      const payload = {
+        action: 'addNews',
+        title: document.getElementById('inTitle').value.trim(),
+        category: document.getElementById('inCategory').value,
+        location: document.getElementById('inLocation').value.trim(),
+        author: document.getElementById('inAuthor').value.trim(),
+        image: document.getElementById('inImage').value.trim(),
+        excerpt: document.getElementById('inExcerpt').value.trim(),
+        content: document.getElementById('inContent').value.trim(),
+        isFeatured: document.getElementById('inFeatured').checked,
+        pin: document.getElementById('inPin').value.trim()
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          alert(result.message);
+          document.getElementById('publishForm').reset();
+          await fetchNews();
+          switchNav('beranda');
+        } else {
+          alert(result.message || 'Gagal menerbitkan kabar.');
+        }
+      } catch (err) {
+        alert('Terjadi kesalahan koneksi saat menerbitkan kabar.');
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Terbitkan ke Pojok Warga';
+    }
+
+    fetchNews();
+  </script>
+</body>
+</html>
