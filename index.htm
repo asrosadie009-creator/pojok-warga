@@ -35,7 +35,7 @@
        TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI
        ========================================================= -->
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzTKCIQcEdrei55GK2HG58o5Fh4FyU5JFQvyH3mNt48hTdWryllBVDN87yIpHBrhby2/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbzKeTqXa-OR4k89x9RxygaQAg7SbxAj6dGESBt7uPKr7V6dynNlJ8CfUhj17VolbeG0/exec";
   </script>
 
   <!-- HEADER UTAMA -->
@@ -99,24 +99,8 @@
 
     <!-- HALAMAN BERANDA -->
     <section id="view-beranda" class="space-y-6">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-        <div class="bg-[#0B2249] border border-white/10 rounded-xl p-2.5 flex justify-between items-center">
-          <span class="text-slate-400">Beras Lokal</span>
-          <span class="font-bold text-[#FFD200]">Rp14.000/kg</span>
-        </div>
-        <div class="bg-[#0B2249] border border-white/10 rounded-xl p-2.5 flex justify-between items-center">
-          <span class="text-slate-400">Gula Aren</span>
-          <span class="font-bold text-emerald-400">Rp24.000/kg</span>
-        </div>
-        <div class="bg-[#0B2249] border border-white/10 rounded-xl p-2.5 flex justify-between items-center">
-          <span class="text-slate-400">Kapulaga Kering</span>
-          <span class="font-bold text-white">Rp85.000/kg</span>
-        </div>
-        <div class="bg-[#0B2249] border border-white/10 rounded-xl p-2.5 flex justify-between items-center">
-          <span class="text-slate-400">Cuaca Lokal</span>
-          <span class="font-bold text-sky-300">Cerah Berawan</span>
-        </div>
-      </div>
+      <!-- INFO HARGA PASAR DINAMIS DARI GOOGLE SHEETS -->
+      <div id="marketInfoGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
 
       <div id="heroContainer"></div>
 
@@ -179,13 +163,11 @@
           </div>
         </div>
 
-        <!-- UPLOAD GAMBAR LANGSUNG DARI GALERI / FILE -->
         <div class="bg-[#051229] border border-dashed border-[#FFD200]/40 rounded-xl p-3.5 space-y-2.5">
           <label class="block text-xs font-bold text-[#FFD200]">📷 Unggah Foto / Poster Berita (Dari Galeri HP / File)</label>
           <input id="inPhotoFile" type="file" accept="image/*" onchange="handlePhotoSelect(event)"
             class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#FFD200] file:text-[#051229] hover:file:bg-yellow-300 cursor-pointer" />
           
-          <!-- Pratinjau Foto -->
           <div id="photoPreviewBox" class="hidden relative pt-1">
             <img id="photoPreviewImg" src="" alt="Pratinjau Foto" class="w-full max-h-56 object-cover rounded-xl border border-white/15" />
             <button type="button" onclick="clearSelectedPhoto()" class="mt-2 text-xs text-rose-400 hover:underline">
@@ -280,6 +262,12 @@
   <script>
     let allNews = [];
     let allComments = [];
+    let marketInfo = [
+      { nama: 'Beras Lokal', nilai: 'Rp14.000/kg', warna: 'kuning' },
+      { nama: 'Gula Aren', nilai: 'Rp24.000/kg', warna: 'hijau' },
+      { nama: 'Kapulaga Kering', nilai: 'Rp85.000/kg', warna: 'putih' },
+      { nama: 'Cuaca Lokal', nilai: 'Cerah Berawan', warna: 'biru' }
+    ];
     let currentCategory = 'TERBARU';
     let activeArticleId = null;
     let savedIds = JSON.parse(localStorage.getItem('pw_saved_ids') || '[]');
@@ -326,7 +314,6 @@
       switchNav('beranda');
     }
 
-    // Kompresi gambar otomatis di browser sebelum dikirim ke Google Drive
     function handlePhotoSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -336,7 +323,7 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 1080;
+          const MAX_WIDTH = 800;
           let width = img.width;
           let height = img.height;
 
@@ -350,7 +337,7 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          compressedBase64Photo = canvas.toDataURL('image/jpeg', 0.8);
+          compressedBase64Photo = canvas.toDataURL('image/jpeg', 0.65);
           document.getElementById('photoPreviewImg').src = compressedBase64Photo;
           document.getElementById('photoPreviewBox').classList.remove('hidden');
         };
@@ -367,6 +354,7 @@
     }
 
     async function fetchNews(forceAlert = false) {
+      renderMarketInfo();
       if (!API_URL || API_URL.includes("TEMPEL_URL")) {
         allNews = FALLBACK_NEWS;
         renderAll();
@@ -380,9 +368,13 @@
         if (json.status === 'success') {
           allNews = json.berita.length ? json.berita : FALLBACK_NEWS;
           allComments = json.komentar || [];
+          if (json.infoPasar && json.infoPasar.length) {
+            marketInfo = json.infoPasar;
+          }
+          renderMarketInfo();
           renderAll();
           checkUrlParameter();
-          if (forceAlert) alert('Kabar terbaru Pojok Warga berhasil dimuat!');
+          if (forceAlert) alert('Kabar & harga pasar terbaru berhasil dimuat!');
         }
       } catch (err) {
         console.error(err);
@@ -391,6 +383,25 @@
           renderAll();
         }
       }
+    }
+
+    function renderMarketInfo() {
+      const colorMap = {
+        kuning: 'text-[#FFD200]',
+        hijau: 'text-emerald-400',
+        putih: 'text-white',
+        biru: 'text-sky-300',
+        merah: 'text-rose-400'
+      };
+      document.getElementById('marketInfoGrid').innerHTML = marketInfo.map(item => {
+        const colorClass = colorMap[item.warna] || 'text-[#FFD200]';
+        return `
+          <div class="bg-[#0B2249] border border-white/10 rounded-xl p-2.5 flex justify-between items-center gap-2">
+            <span class="text-slate-400 truncate">${item.nama}</span>
+            <span class="font-bold ${colorClass} shrink-0">${item.nilai}</span>
+          </div>
+        `;
+      }).join('');
     }
 
     function setCategory(cat) {
