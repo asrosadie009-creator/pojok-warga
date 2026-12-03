@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/share",
-      "destination": "https://script.google.com/macros/s/AKfycbzKeTqXa-OR4k89x9RxygaQAg7SbxAj6dGESBt7uPKr7V6dynNlJ8CfUhj17VolbeG0/exec?action=preview"
+      "destination": "/api/share"
     }
   ]
 }
