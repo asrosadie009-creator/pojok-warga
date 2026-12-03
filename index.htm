@@ -29,7 +29,7 @@
     .animate-marquee:hover { animation-play-state: paused; }
   </style>
 </head>
-<body class="min-h-screen pb-24 md:pb-10">
+<body class="min-h-screen flex flex-col pb-20 md:pb-0">
 
   <!-- =========================================================
        TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI
@@ -37,6 +37,20 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzKeTqXa-OR4k89x9RxygaQAg7SbxAj6dGESBt7uPKr7V6dynNlJ8CfUhj17VolbeG0/exec";
   </script>
+
+  <!-- TOP BAR: KALENDER & JAM REAL-TIME -->
+  <div class="bg-[#030B1A] border-b border-white/10 text-[11px] text-slate-300">
+    <div class="max-w-6xl mx-auto px-4 py-1.5 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-[#FFD200]">📅</span>
+        <span id="liveCalendar" class="font-medium">Memuat tanggal...</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="liveClock" class="font-bold text-[#FFD200] tracking-wider">00:00:00 WIB</span>
+      </div>
+    </div>
+  </div>
 
   <!-- HEADER UTAMA -->
   <header class="sticky top-0 z-40 bg-[#051229]/95 backdrop-blur-md border-b border-white/10">
@@ -65,9 +79,9 @@
         </div>
       </div>
 
-      <!-- Tombol Terbitkan Khusus Admin -->
-      <button id="btnAdminDesktop" onclick="switchNav('kirim')" class="hidden items-center gap-1.5 bg-[#FFD200] hover:bg-yellow-300 text-[#051229] font-bold text-xs px-3.5 py-2 rounded-full transition">
-        <span>+ Panel Admin</span>
+      <!-- Tombol Panel Admin Desktop -->
+      <button id="btnAdminDesktop" onclick="openCreateForm()" class="hidden items-center gap-1.5 bg-[#FFD200] hover:bg-yellow-300 text-[#051229] font-bold text-xs px-3.5 py-2 rounded-full transition">
+        <span>+ Tulis Berita</span>
       </button>
     </div>
 
@@ -95,15 +109,20 @@
   </header>
 
   <!-- KONTEN UTAMA -->
-  <main class="max-w-6xl mx-auto px-4 pt-5">
+  <main class="max-w-6xl w-full mx-auto px-4 pt-5 flex-1">
 
     <!-- HALAMAN BERANDA -->
     <section id="view-beranda" class="space-y-6">
-      <!-- INFO HARGA PASAR DINAMIS DARI GOOGLE SHEETS -->
+      <!-- INFO HARGA PASAR DINAMIS -->
       <div id="marketInfoGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
 
-      <div id="heroContainer"></div>
+      <!-- HEADLINE UTAMA -->
+      <div id="heroContainer">
+        <!-- Skeleton Loading Awal -->
+        <div class="animate-pulse bg-[#0B2249] rounded-2xl h-64 sm:h-80 w-full border border-white/10"></div>
+      </div>
 
+      <!-- DAFTAR BERITA -->
       <div>
         <div class="flex items-center justify-between mb-3">
           <h2 id="sectionHeading" class="text-sm md:text-base font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
@@ -111,7 +130,11 @@
           </h2>
           <button onclick="fetchNews(true)" class="text-xs text-[#FFD200] hover:underline">↻ Segarkan</button>
         </div>
-        <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="animate-pulse bg-[#0B2249] rounded-2xl h-64 border border-white/10"></div>
+          <div class="animate-pulse bg-[#0B2249] rounded-2xl h-64 border border-white/10"></div>
+          <div class="animate-pulse bg-[#0B2249] rounded-2xl h-64 border border-white/10"></div>
+        </div>
       </div>
     </section>
 
@@ -127,18 +150,19 @@
       <div id="savedNewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- HALAMAN KHUSUS ADMIN DENGAN UPLOAD FOTO LANGSUNG -->
+    <!-- HALAMAN KHUSUS ADMIN (TERBIT & EDIT BERITA) -->
     <section id="view-kirim" class="hidden max-w-2xl mx-auto bg-[#0B2249] border border-[#FFD200]/40 rounded-2xl p-5 md:p-6 space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <span class="bg-[#FFD200] text-[#051229] text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Mode Admin Terkunci</span>
-          <h2 class="text-lg font-extrabold text-white mt-1">Publikasikan Berita (Khusus Admin)</h2>
-          <p class="text-xs text-slate-300">Unggah foto langsung dari galeri perangkat dan terbitkan berita ke halaman publik.</p>
+          <span id="formBadge" class="bg-[#FFD200] text-[#051229] text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Mode Admin Terkunci</span>
+          <h2 id="formHeading" class="text-lg font-extrabold text-white mt-1">Publikasikan Berita Baru</h2>
         </div>
         <button onclick="exitAdminMode()" class="text-xs text-rose-400 hover:underline font-semibold">Keluar Mode Admin</button>
       </div>
 
       <form id="publishForm" onsubmit="submitNews(event)" class="space-y-3.5 text-sm">
+        <input type="hidden" id="editNewsId" value="" />
+
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Judul Berita *</label>
           <input id="inTitle" type="text" required placeholder="Tulis judul berita..."
@@ -200,23 +224,58 @@
           </div>
         </div>
 
-        <button id="btnSubmitNews" type="submit"
-          class="w-full bg-[#FFD200] hover:bg-yellow-300 text-[#051229] font-extrabold py-3 rounded-xl transition shadow-lg">
-          Terbitkan Berita & Foto (Admin)
-        </button>
+        <div class="flex gap-2">
+          <button id="btnSubmitNews" type="submit"
+            class="flex-1 bg-[#FFD200] hover:bg-yellow-300 text-[#051229] font-extrabold py-3 rounded-xl transition shadow-lg">
+            Terbitkan Berita & Foto (Admin)
+          </button>
+          <button id="btnCancelEdit" type="button" onclick="openCreateForm()" class="hidden bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-3 rounded-xl text-xs">
+            Batal Edit
+          </button>
+        </div>
       </form>
     </section>
   </main>
 
-  <!-- MODAL BACA BERITA LENGKAP -->
+  <!-- FOOTER RESMI REDAKSI -->
+  <footer class="mt-12 bg-[#030B1A] border-t border-white/10 text-slate-400 text-xs">
+    <div class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded bg-[#FFD200] text-[#051229] font-extrabold flex items-center justify-center text-sm">PW</div>
+          <span class="font-extrabold text-white text-sm">POJOK <span class="text-[#FFD200]">WARGA</span></span>
+        </div>
+        <p class="leading-relaxed">Media warga independen yang menyuarakan informasi kampung, peristiwa lokal, ekonomi kerakyatan, dan gerakan literasi masyarakat.</p>
+      </div>
+      <div class="space-y-2">
+        <h3 class="text-white font-bold uppercase tracking-wider text-[11px]">Kanal Utama</h3>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setCategory('INFO WARGA')" class="hover:text-[#FFD200]">Info Warga</button> •
+          <button onclick="setCategory('PERISTIWA')" class="hover:text-[#FFD200]">Peristiwa</button> •
+          <button onclick="setCategory('EKONOMI RAKYAT')" class="hover:text-[#FFD200]">Ekonomi Rakyat</button> •
+          <button onclick="setCategory('LITERASI & PEMUDA')" class="hover:text-[#FFD200]">Literasi & Pemuda</button>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <h3 class="text-white font-bold uppercase tracking-wider text-[11px]">Meja Redaksi</h3>
+        <p>Wilayah Liputan: Kecamatan Bungbulang, Kabupaten Garut & Nusantara.</p>
+        <p class="text-[11px] text-slate-500 pt-1">© 2026 Pojok Warga. Seluruh hak cipta dilindungi.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL BACA BERITA LENGKAP + SHARE WHATSAPP -->
   <div id="articleModal" class="fixed inset-0 z-50 hidden bg-[#051229]/95 overflow-y-auto">
     <div class="max-w-3xl mx-auto px-4 py-6 space-y-5">
-      <div class="flex items-center justify-between sticky top-0 bg-[#051229]/95 py-3 border-b border-white/10 z-10">
+      <div class="flex flex-wrap items-center justify-between gap-2 sticky top-0 bg-[#051229]/95 py-3 border-b border-white/10 z-10">
         <button onclick="closeArticle()" class="flex items-center gap-1.5 text-xs font-bold text-[#FFD200]">
-          ← Kembali ke Beranda
+          ← Kembali
         </button>
         <div class="flex items-center gap-2">
-          <button onclick="shareCurrentArticle()" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold px-3 py-1.5 rounded-full">
+          <button onclick="shareToWhatsApp()" class="bg-[#25D366] text-[#051229] text-xs font-extrabold px-3 py-1.5 rounded-full flex items-center gap-1">
+            <span>📲 Bagikan WA</span>
+          </button>
+          <button onclick="shareCurrentArticle()" class="bg-white/10 text-white text-xs font-bold px-3 py-1.5 rounded-full">
             Salin Link
           </button>
           <button id="modalBookmarkBtn" onclick="toggleSaveCurrent()" class="bg-white/10 text-white text-xs font-bold px-3 py-1.5 rounded-full">
@@ -254,7 +313,7 @@
     <button onclick="switchNav('tersimpan')" data-nav="tersimpan" class="nav-btn flex flex-col items-center text-slate-400">
       <span class="text-base">🔖</span><span>Tersimpan</span>
     </button>
-    <button id="btnAdminMobile" onclick="switchNav('kirim')" data-nav="kirim" class="nav-btn hidden flex-col items-center text-slate-400">
+    <button id="btnAdminMobile" onclick="openCreateForm()" data-nav="kirim" class="nav-btn hidden flex-col items-center text-slate-400">
       <span class="text-base">🔐</span><span>Admin</span>
     </button>
   </nav>
@@ -274,22 +333,28 @@
     let isAdminMode = false;
     let compressedBase64Photo = '';
 
-    const FALLBACK_NEWS = [
-      {
-        id: 'pw-1',
-        title: 'Gotong Royong Warga Perbaiki Saluran Irigasi Sawah Jelang Musim Tanam',
-        category: 'INFO WARGA',
-        location: 'Desa Wangunjaya, Bungbulang',
-        author: 'Apit Sulaeman (Pemimpin Redaksi)',
-        date: '3 Desember 2026, 22:00 WIB',
-        readTime: '3 mnt baca',
-        image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80',
-        excerpt: 'Puluhan warga turun langsung membersihkan saluran irigasi persawahan demi kelancaran pengairan lahan pertanian.',
-        content: 'Semangat kebersamaan kembali ditunjukkan warga setempat melalui kegiatan gotong royong membersihkan saluran irigasi utama persawahan.\n\nLangkah cepat ini dilakukan agar aliran air tetap lancar menjelang masa tanam padi sekaligus mencegah luapan air saat hujan deras turun.',
-        isFeatured: true,
-        views: 142
+    // JAM & KALENDER DIGITAL REAL-TIME (WIB)
+    function startLiveClock() {
+      const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const bulanList = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+      function updateTime() {
+        const now = new Date();
+        const hari = hariList[now.getDay()];
+        const tgl = now.getDate();
+        const bulan = bulanList[now.getMonth()];
+        const tahun = now.getFullYear();
+
+        const jam = String(now.getHours()).padStart(2, '0');
+        const menit = String(now.getMinutes()).padStart(2, '0');
+        const detik = String(now.getSeconds()).padStart(2, '0');
+
+        document.getElementById('liveCalendar').textContent = `${hari}, ${tgl} ${bulan} ${tahun}`;
+        document.getElementById('liveClock').textContent = `${jam}:${menit}:${detik} WIB`;
       }
-    ];
+      updateTime();
+      setInterval(updateTime, 1000);
+    }
 
     function initAdminAccess() {
       const params = new URLSearchParams(window.location.search);
@@ -311,6 +376,7 @@
       document.getElementById('btnAdminMobile').classList.add('hidden');
       document.getElementById('btnAdminMobile').classList.remove('flex');
       window.history.replaceState({}, '', window.location.pathname);
+      renderAll();
       switchNav('beranda');
     }
 
@@ -355,18 +421,13 @@
 
     async function fetchNews(forceAlert = false) {
       renderMarketInfo();
-      if (!API_URL || API_URL.includes("TEMPEL_URL")) {
-        allNews = FALLBACK_NEWS;
-        renderAll();
-        checkUrlParameter();
-        return;
-      }
+      if (!API_URL || API_URL.includes("TEMPEL_URL")) return;
 
       try {
         const res = await fetch(`${API_URL}?action=getAll`);
         const json = await res.json();
         if (json.status === 'success') {
-          allNews = json.berita.length ? json.berita : FALLBACK_NEWS;
+          allNews = json.berita || [];
           allComments = json.komentar || [];
           if (json.infoPasar && json.infoPasar.length) {
             marketInfo = json.infoPasar;
@@ -374,14 +435,10 @@
           renderMarketInfo();
           renderAll();
           checkUrlParameter();
-          if (forceAlert) alert('Kabar & harga pasar terbaru berhasil dimuat!');
+          if (forceAlert) alert('Data terbaru berhasil dimuat!');
         }
       } catch (err) {
         console.error(err);
-        if (!allNews.length) {
-          allNews = FALLBACK_NEWS;
-          renderAll();
-        }
       }
     }
 
@@ -437,6 +494,54 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function openCreateForm() {
+      document.getElementById('editNewsId').value = '';
+      document.getElementById('publishForm').reset();
+      clearSelectedPhoto();
+      document.getElementById('formHeading').textContent = 'Publikasikan Berita Baru';
+      document.getElementById('btnSubmitNews').textContent = 'Terbitkan Berita & Foto (Admin)';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+      switchNav('kirim');
+    }
+
+    function openEditForm(event, id) {
+      event.stopPropagation();
+      const item = allNews.find(n => n.id === id);
+      if (!item) return;
+
+      document.getElementById('editNewsId').value = item.id;
+      document.getElementById('inTitle').value = item.title;
+      document.getElementById('inCategory').value = item.category;
+      document.getElementById('inLocation').value = item.location;
+      document.getElementById('inExcerpt').value = item.excerpt;
+      document.getElementById('inContent').value = item.content;
+      document.getElementById('inFeatured').checked = item.isFeatured;
+      clearSelectedPhoto();
+
+      document.getElementById('formHeading').textContent = 'Edit Berita Terbit';
+      document.getElementById('btnSubmitNews').textContent = 'Simpan Perubahan Berita';
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+      switchNav('kirim');
+    }
+
+    async function deleteNewsItem(event, id) {
+      event.stopPropagation();
+      const pin = prompt('Masukkan PIN Admin untuk menghapus berita ini:');
+      if (!pin) return;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'deleteNews', newsId: id, pin: pin.trim() })
+        });
+        const result = await res.json();
+        alert(result.message);
+        if (result.status === 'success') await fetchNews();
+      } catch (err) {
+        alert('Gagal menghapus berita.');
+      }
+    }
+
     function renderAll() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
       const filtered = allNews.filter(item => {
@@ -446,9 +551,11 @@
       });
 
       const tickerEl = document.getElementById('tickerContent');
-      tickerEl.innerHTML = allNews.slice(0, 6).map(n =>
-        `<span onclick="openArticle('${n.id}')" class="cursor-pointer hover:text-[#FFD200]">• [${n.location || 'Lokal'}] ${n.title}</span>`
-      ).join(' ');
+      if (allNews.length) {
+        tickerEl.innerHTML = allNews.slice(0, 6).map(n =>
+          `<span onclick="openArticle('${n.id}')" class="cursor-pointer hover:text-[#FFD200]">• [${n.location || 'Lokal'}] ${n.title}</span>`
+        ).join(' ');
+      }
 
       const heroContainer = document.getElementById('heroContainer');
       const heroItem = filtered.find(n => n.isFeatured) || filtered[0];
@@ -483,6 +590,17 @@
     }
 
     function createNewsCard(item) {
+      const adminControls = isAdminMode ? `
+        <div class="flex items-center gap-2 pt-2 border-t border-white/10">
+          <button onclick="openEditForm(event, '${item.id}')" class="flex-1 bg-sky-500/20 text-sky-300 border border-sky-500/30 py-1 rounded-lg text-[11px] font-bold hover:bg-sky-500/30">
+            ✏️ Edit
+          </button>
+          <button onclick="deleteNewsItem(event, '${item.id}')" class="flex-1 bg-rose-500/20 text-rose-300 border border-rose-500/30 py-1 rounded-lg text-[11px] font-bold hover:bg-rose-500/30">
+            🗑️ Hapus
+          </button>
+        </div>
+      ` : '';
+
       return `
         <article onclick="openArticle('${item.id}')" class="bg-[#0B2249] border border-white/10 rounded-2xl overflow-hidden flex flex-col cursor-pointer hover:border-[#FFD200]/50 transition group">
           <div class="relative h-44 overflow-hidden">
@@ -499,9 +617,12 @@
               </h3>
               <p class="text-xs text-slate-300 line-clamp-2">${item.excerpt}</p>
             </div>
-            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-white/10">
-              <span>${item.date}</span>
-              <span>👁️ ${item.views || 1}</span>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-white/10">
+                <span>${item.date}</span>
+                <span>👁️ ${item.views || 1}</span>
+              </div>
+              ${adminControls}
             </div>
           </div>
         </article>
@@ -574,10 +695,16 @@
       if (kabarId) openArticle(kabarId);
     }
 
+    function shareToWhatsApp() {
+      const item = allNews.find(n => n.id === activeArticleId);
+      if (!item) return;
+      const text = `*${item.title}*\n📍 ${item.location}\n\nBaca selengkapnya di Pojok Warga:\n${window.location.href}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
     function shareCurrentArticle() {
-      const url = window.location.href;
-      navigator.clipboard.writeText(url).then(() => {
-        alert('Tautan Pojok Warga berhasil disalin! Siap dibagikan ke WhatsApp atau media sosial.');
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        alert('Tautan Pojok Warga berhasil disalin!');
       });
     }
 
@@ -633,9 +760,6 @@
         });
         await fetchNews();
         renderComments(activeArticleId);
-      } else {
-        allComments.push({ newsId: activeArticleId, nama, komentar, waktu: 'Baru saja' });
-        renderComments(activeArticleId);
       }
 
       document.getElementById('comText').value = '';
@@ -646,20 +770,18 @@
     async function submitNews(e) {
       e.preventDefault();
       if (!isAdminMode) {
-        alert('Akses ditolak! Hanya Admin yang dapat menerbitkan berita.');
-        return;
-      }
-      if (!API_URL || API_URL.includes("TEMPEL_URL")) {
-        alert('Tempelkan URL Web App Google Apps Script Anda pada kode index.html terlebih dahulu!');
+        alert('Akses ditolak!');
         return;
       }
 
+      const editId = document.getElementById('editNewsId').value;
       const btn = document.getElementById('btnSubmitNews');
       btn.disabled = true;
-      btn.textContent = compressedBase64Photo ? 'Mengunggah Foto & Menerbitkan...' : 'Menerbitkan ke Pojok Warga...';
+      btn.textContent = 'Memproses ke Server...';
 
       const payload = {
-        action: 'addNews',
+        action: editId ? 'editNews' : 'addNews',
+        newsId: editId,
         title: document.getElementById('inTitle').value.trim(),
         category: document.getElementById('inCategory').value,
         location: document.getElementById('inLocation').value.trim(),
@@ -678,21 +800,21 @@
         const result = await res.json();
         if (result.status === 'success') {
           alert(result.message);
-          document.getElementById('publishForm').reset();
-          clearSelectedPhoto();
+          openCreateForm();
           await fetchNews();
           switchNav('beranda');
         } else {
-          alert(result.message || 'Gagal menerbitkan berita.');
+          alert(result.message || 'Gagal memproses berita.');
         }
       } catch (err) {
-        alert('Terjadi kesalahan koneksi saat menerbitkan berita.');
+        alert('Terjadi kesalahan koneksi.');
       }
 
       btn.disabled = false;
-      btn.textContent = 'Terbitkan Berita & Foto (Admin)';
+      btn.textContent = editId ? 'Simpan Perubahan Berita' : 'Terbitkan Berita & Foto (Admin)';
     }
 
+    startLiveClock();
     initAdminAccess();
     fetchNews();
   </script>
