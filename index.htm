@@ -35,7 +35,7 @@
        TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI
        ========================================================= -->
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzTKCIQcEdrei55GK2HG58o5Fh4FyU5JFQvyH3mNt48hTdWryllBVDN87yIpHBrhby2/exec";
+    const API_URL = "TEMPEL_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI";
   </script>
 
   <!-- HEADER UTAMA -->
@@ -65,9 +65,9 @@
         </div>
       </div>
 
-      <!-- Tombol Kirim Kabar Desktop -->
-      <button onclick="switchNav('kirim')" class="hidden md:flex items-center gap-1.5 bg-[#FFD200] hover:bg-yellow-300 text-[#051229] font-bold text-xs px-3.5 py-2 rounded-full transition">
-        <span>+ Kirim Kabar</span>
+      <!-- Tombol Terbitkan Khusus Admin (Tersembunyi untuk Publik) -->
+      <button id="btnAdminDesktop" onclick="switchNav('kirim')" class="hidden items-center gap-1.5 bg-[#FFD200] hover:bg-yellow-300 text-[#051229] font-bold text-xs px-3.5 py-2 rounded-full transition">
+        <span>+ Panel Admin</span>
       </button>
     </div>
 
@@ -99,7 +99,6 @@
 
     <!-- HALAMAN BERANDA -->
     <section id="view-beranda" class="space-y-6">
-      <!-- Info Pasar & Hasil Bumi Lokal -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
         <div class="bg-[#0B2249] border border-white/10 rounded-xl p-2.5 flex justify-between items-center">
           <span class="text-slate-400">Beras Lokal</span>
@@ -119,10 +118,8 @@
         </div>
       </div>
 
-      <!-- HEADLINE UTAMA (HERO) -->
       <div id="heroContainer"></div>
 
-      <!-- DAFTAR KABAR WARGA -->
       <div>
         <div class="flex items-center justify-between mb-3">
           <h2 id="sectionHeading" class="text-sm md:text-base font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
@@ -146,18 +143,21 @@
       <div id="savedNewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- HALAMAN REDAKSI / KIRIM KABAR -->
-    <section id="view-kirim" class="hidden max-w-2xl mx-auto bg-[#0B2249] border border-white/10 rounded-2xl p-5 md:p-6 space-y-4">
-      <div>
-        <span class="bg-[#FFD200] text-[#051229] text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Meja Redaksi Pojok Warga</span>
-        <h2 class="text-lg font-extrabold text-white mt-1">Publikasikan Kabar Warga ke Seluruh Dunia</h2>
-        <p class="text-xs text-slate-300">Setiap laporan yang diterbitkan di sini langsung tersimpan di server dan otomatis terbaca oleh pengunjung dari mana saja.</p>
+    <!-- HALAMAN KHUSUS ADMIN (TERSEMBUNYI DARI PUBLIK) -->
+    <section id="view-kirim" class="hidden max-w-2xl mx-auto bg-[#0B2249] border border-[#FFD200]/40 rounded-2xl p-5 md:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="bg-[#FFD200] text-[#051229] text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Mode Admin Terkunci</span>
+          <h2 class="text-lg font-extrabold text-white mt-1">Publikasikan Berita (Khusus Admin)</h2>
+          <p class="text-xs text-slate-300">Hanya Admin resmi Pojok Warga yang memiliki akses menerbitkan berita ke halaman publik.</p>
+        </div>
+        <button onclick="exitAdminMode()" class="text-xs text-rose-400 hover:underline font-semibold">Keluar Mode Admin</button>
       </div>
 
       <form id="publishForm" onsubmit="submitNews(event)" class="space-y-3.5 text-sm">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Judul Kabar *</label>
-          <input id="inTitle" type="text" required placeholder="Contoh: Warga Kampung Cipeundeuy Gelar Lapak Baca Akhir Pekan"
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Judul Berita *</label>
+          <input id="inTitle" type="text" required placeholder="Tulis judul berita..."
             class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none" />
         </div>
 
@@ -181,7 +181,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Pewarta Warga</label>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Admin / Redaksi</label>
             <input id="inAuthor" type="text" value="Apit Sulaeman"
               class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none" />
           </div>
@@ -194,13 +194,13 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Teras Berita (Ringkasan Singkat) *</label>
-          <textarea id="inExcerpt" rows="2" required placeholder="Tulis 1-2 kalimat inti kejadian..."
+          <textarea id="inExcerpt" rows="2" required placeholder="Tulis 1-2 kalimat inti berita..."
             class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2 text-white focus:border-[#FFD200] focus:outline-none"></textarea>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Isi Lengkap Laporan *</label>
-          <textarea id="inContent" rows="6" required placeholder="Ceritakan kronologi dan detail peristiwa secara lengkap. Tekan Enter untuk membuat paragraf baru..."
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Isi Lengkap Berita *</label>
+          <textarea id="inContent" rows="6" required placeholder="Tulis isi lengkap berita di sini..."
             class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none"></textarea>
         </div>
 
@@ -210,21 +210,21 @@
             Jadikan Sorotan Utama (Headline)
           </label>
           <div class="flex items-center gap-2">
-            <span class="text-xs text-slate-400">PIN Redaksi:</span>
-            <input id="inPin" type="password" required placeholder="2026"
-              class="w-24 bg-[#051229] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-[#FFD200] focus:outline-none" />
+            <span class="text-xs text-[#FFD200] font-bold">PIN Admin:</span>
+            <input id="inPin" type="password" required placeholder="Masukkan PIN"
+              class="w-32 bg-[#051229] border border-[#FFD200]/50 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-[#FFD200] focus:outline-none" />
           </div>
         </div>
 
         <button id="btnSubmitNews" type="submit"
           class="w-full bg-[#FFD200] hover:bg-yellow-300 text-[#051229] font-extrabold py-3 rounded-xl transition shadow-lg">
-          Terbitkan ke Pojok Warga
+          Terbitkan Berita (Admin)
         </button>
       </form>
     </section>
   </main>
 
-  <!-- MODAL BACA BERITA LENGKAP + SALIN LINK + KOMENTAR WARGA -->
+  <!-- MODAL BACA BERITA LENGKAP -->
   <div id="articleModal" class="fixed inset-0 z-50 hidden bg-[#051229]/95 overflow-y-auto">
     <div class="max-w-3xl mx-auto px-4 py-6 space-y-5">
       <div class="flex items-center justify-between sticky top-0 bg-[#051229]/95 py-3 border-b border-white/10 z-10">
@@ -243,13 +243,12 @@
 
       <article id="articleDetailBody" class="space-y-4"></article>
 
-      <!-- Kolom Tanggapan Warga -->
       <div class="bg-[#0B2249] border border-white/10 rounded-2xl p-4 space-y-4">
         <h3 class="text-sm font-extrabold text-white">Tanggapan Warga (<span id="commentCount">0</span>)</h3>
         <form onsubmit="submitComment(event)" class="space-y-2.5">
           <input id="comName" type="text" required placeholder="Nama Anda"
             class="w-full bg-[#051229] border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
-          <textarea id="comText" rows="2" required placeholder="Tulis tanggapan atau info tambahan..."
+          <textarea id="comText" rows="2" required placeholder="Tulis tanggapan Anda..."
             class="w-full bg-[#051229] border border-white/15 rounded-xl px-3 py-2 text-xs text-white"></textarea>
           <button id="btnSubmitComment" type="submit" class="bg-[#FFD200] text-[#051229] font-bold text-xs px-4 py-2 rounded-lg">
             Kirim Tanggapan
@@ -260,7 +259,7 @@
     </div>
   </div>
 
-  <!-- NAVIGASI BAWAH MOBILE -->
+  <!-- NAVIGASI BAWAH MOBILE (PUBLIK HANYA MELIHAT BERANDA, SOROTAN, TERSIMPAN) -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#051229]/95 backdrop-blur-md border-t border-white/10 flex justify-around py-2 md:hidden text-[11px] font-semibold">
     <button onclick="switchNav('beranda')" data-nav="beranda" class="nav-btn flex flex-col items-center text-[#FFD200]">
       <span class="text-base">📰</span><span>Beranda</span>
@@ -271,8 +270,8 @@
     <button onclick="switchNav('tersimpan')" data-nav="tersimpan" class="nav-btn flex flex-col items-center text-slate-400">
       <span class="text-base">🔖</span><span>Tersimpan</span>
     </button>
-    <button onclick="switchNav('kirim')" data-nav="kirim" class="nav-btn flex flex-col items-center text-slate-400">
-      <span class="text-base">✍️</span><span>Kirim Kabar</span>
+    <button id="btnAdminMobile" onclick="switchNav('kirim')" data-nav="kirim" class="nav-btn hidden flex-col items-center text-slate-400">
+      <span class="text-base">🔐</span><span>Admin</span>
     </button>
   </nav>
 
@@ -282,6 +281,7 @@
     let currentCategory = 'TERBARU';
     let activeArticleId = null;
     let savedIds = JSON.parse(localStorage.getItem('pw_saved_ids') || '[]');
+    let isAdminMode = false;
 
     const FALLBACK_NEWS = [
       {
@@ -299,6 +299,29 @@
         views: 142
       }
     ];
+
+    function initAdminAccess() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1' || localStorage.getItem('pw_is_admin') === 'true') {
+        isAdminMode = true;
+        localStorage.setItem('pw_is_admin', 'true');
+        document.getElementById('btnAdminDesktop').classList.remove('hidden');
+        document.getElementById('btnAdminDesktop').classList.add('md:flex');
+        document.getElementById('btnAdminMobile').classList.remove('hidden');
+        document.getElementById('btnAdminMobile').classList.add('flex');
+      }
+    }
+
+    function exitAdminMode() {
+      isAdminMode = false;
+      localStorage.removeItem('pw_is_admin');
+      document.getElementById('btnAdminDesktop').classList.add('hidden');
+      document.getElementById('btnAdminDesktop').classList.remove('md:flex');
+      document.getElementById('btnAdminMobile').classList.add('hidden');
+      document.getElementById('btnAdminMobile').classList.remove('flex');
+      window.history.replaceState({}, '', window.location.pathname);
+      switchNav('beranda');
+    }
 
     async function fetchNews(forceAlert = false) {
       if (!API_URL || API_URL.includes("TEMPEL_URL")) {
@@ -343,6 +366,10 @@
     }
 
     function switchNav(viewName) {
+      if (viewName === 'kirim' && !isAdminMode) {
+        alert('Akses ditolak! Halaman ini khusus untuk Admin.');
+        return;
+      }
       ['beranda', 'sorotan', 'tersimpan', 'kirim'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
       });
@@ -458,7 +485,7 @@
           </div>
           <h1 class="text-xl sm:text-3xl font-extrabold text-white leading-tight">${item.title}</h1>
           <div class="text-xs text-slate-400 flex flex-wrap gap-3">
-            <span>Pewarta: <strong class="text-white">${item.author}</strong></span>
+            <span>Redaksi: <strong class="text-white">${item.author}</strong></span>
             <span>•</span>
             <span>${item.date}</span>
             <span>•</span>
@@ -564,8 +591,12 @@
 
     async function submitNews(e) {
       e.preventDefault();
+      if (!isAdminMode) {
+        alert('Akses ditolak! Hanya Admin yang dapat menerbitkan berita.');
+        return;
+      }
       if (!API_URL || API_URL.includes("TEMPEL_URL")) {
-        alert('Tempelkan URL Web App Google Apps Script Anda pada kode index.html terlebih dahulu agar kabar terbit secara global!');
+        alert('Tempelkan URL Web App Google Apps Script Anda pada kode index.html terlebih dahulu!');
         return;
       }
 
@@ -598,16 +629,17 @@
           await fetchNews();
           switchNav('beranda');
         } else {
-          alert(result.message || 'Gagal menerbitkan kabar.');
+          alert(result.message || 'Gagal menerbitkan berita.');
         }
       } catch (err) {
-        alert('Terjadi kesalahan koneksi saat menerbitkan kabar.');
+        alert('Terjadi kesalahan koneksi saat menerbitkan berita.');
       }
 
       btn.disabled = false;
-      btn.textContent = 'Terbitkan ke Pojok Warga';
+      btn.textContent = 'Terbitkan Berita (Admin)';
     }
 
+    initAdminAccess();
     fetchNews();
   </script>
 </body>
