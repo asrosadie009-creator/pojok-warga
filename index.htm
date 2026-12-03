@@ -65,7 +65,7 @@
         </div>
       </div>
 
-      <!-- Tombol Terbitkan Khusus Admin (Tersembunyi untuk Publik) -->
+      <!-- Tombol Terbitkan Khusus Admin -->
       <button id="btnAdminDesktop" onclick="switchNav('kirim')" class="hidden items-center gap-1.5 bg-[#FFD200] hover:bg-yellow-300 text-[#051229] font-bold text-xs px-3.5 py-2 rounded-full transition">
         <span>+ Panel Admin</span>
       </button>
@@ -143,13 +143,13 @@
       <div id="savedNewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- HALAMAN KHUSUS ADMIN (TERSEMBUNYI DARI PUBLIK) -->
+    <!-- HALAMAN KHUSUS ADMIN DENGAN UPLOAD FOTO LANGSUNG -->
     <section id="view-kirim" class="hidden max-w-2xl mx-auto bg-[#0B2249] border border-[#FFD200]/40 rounded-2xl p-5 md:p-6 space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <span class="bg-[#FFD200] text-[#051229] text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Mode Admin Terkunci</span>
           <h2 class="text-lg font-extrabold text-white mt-1">Publikasikan Berita (Khusus Admin)</h2>
-          <p class="text-xs text-slate-300">Hanya Admin resmi Pojok Warga yang memiliki akses menerbitkan berita ke halaman publik.</p>
+          <p class="text-xs text-slate-300">Unggah foto langsung dari galeri perangkat dan terbitkan berita ke halaman publik.</p>
         </div>
         <button onclick="exitAdminMode()" class="text-xs text-rose-400 hover:underline font-semibold">Keluar Mode Admin</button>
       </div>
@@ -179,16 +179,18 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Admin / Redaksi</label>
-            <input id="inAuthor" type="text" value="Apit Sulaeman"
-              class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Tautan Foto Liputan (URL)</label>
-            <input id="inImage" type="url" placeholder="https://..."
-              class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none" />
+        <!-- UPLOAD GAMBAR LANGSUNG DARI GALERI / FILE -->
+        <div class="bg-[#051229] border border-dashed border-[#FFD200]/40 rounded-xl p-3.5 space-y-2.5">
+          <label class="block text-xs font-bold text-[#FFD200]">📷 Unggah Foto / Poster Berita (Dari Galeri HP / File)</label>
+          <input id="inPhotoFile" type="file" accept="image/*" onchange="handlePhotoSelect(event)"
+            class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#FFD200] file:text-[#051229] hover:file:bg-yellow-300 cursor-pointer" />
+          
+          <!-- Pratinjau Foto -->
+          <div id="photoPreviewBox" class="hidden relative pt-1">
+            <img id="photoPreviewImg" src="" alt="Pratinjau Foto" class="w-full max-h-56 object-cover rounded-xl border border-white/15" />
+            <button type="button" onclick="clearSelectedPhoto()" class="mt-2 text-xs text-rose-400 hover:underline">
+              ✕ Hapus Foto Pilihan
+            </button>
           </div>
         </div>
 
@@ -218,7 +220,7 @@
 
         <button id="btnSubmitNews" type="submit"
           class="w-full bg-[#FFD200] hover:bg-yellow-300 text-[#051229] font-extrabold py-3 rounded-xl transition shadow-lg">
-          Terbitkan Berita (Admin)
+          Terbitkan Berita & Foto (Admin)
         </button>
       </form>
     </section>
@@ -259,7 +261,7 @@
     </div>
   </div>
 
-  <!-- NAVIGASI BAWAH MOBILE (PUBLIK HANYA MELIHAT BERANDA, SOROTAN, TERSIMPAN) -->
+  <!-- NAVIGASI BAWAH MOBILE -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#051229]/95 backdrop-blur-md border-t border-white/10 flex justify-around py-2 md:hidden text-[11px] font-semibold">
     <button onclick="switchNav('beranda')" data-nav="beranda" class="nav-btn flex flex-col items-center text-[#FFD200]">
       <span class="text-base">📰</span><span>Beranda</span>
@@ -282,6 +284,7 @@
     let activeArticleId = null;
     let savedIds = JSON.parse(localStorage.getItem('pw_saved_ids') || '[]');
     let isAdminMode = false;
+    let compressedBase64Photo = '';
 
     const FALLBACK_NEWS = [
       {
@@ -289,7 +292,7 @@
         title: 'Gotong Royong Warga Perbaiki Saluran Irigasi Sawah Jelang Musim Tanam',
         category: 'INFO WARGA',
         location: 'Desa Wangunjaya, Bungbulang',
-        author: 'Apit Sulaeman',
+        author: 'Apit Sulaeman (Pemimpin Redaksi)',
         date: '3 Desember 2026, 22:00 WIB',
         readTime: '3 mnt baca',
         image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80',
@@ -321,6 +324,46 @@
       document.getElementById('btnAdminMobile').classList.remove('flex');
       window.history.replaceState({}, '', window.location.pathname);
       switchNav('beranda');
+    }
+
+    // Kompresi gambar otomatis di browser sebelum dikirim ke Google Drive
+    function handlePhotoSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 1080;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          compressedBase64Photo = canvas.toDataURL('image/jpeg', 0.8);
+          document.getElementById('photoPreviewImg').src = compressedBase64Photo;
+          document.getElementById('photoPreviewBox').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSelectedPhoto() {
+      compressedBase64Photo = '';
+      document.getElementById('inPhotoFile').value = '';
+      document.getElementById('photoPreviewImg').src = '';
+      document.getElementById('photoPreviewBox').classList.add('hidden');
     }
 
     async function fetchNews(forceAlert = false) {
@@ -492,7 +535,7 @@
             <span>${item.readTime}</span>
           </div>
         </div>
-        <img src="${item.image}" alt="${item.title}" class="w-full max-h-[420px] object-cover rounded-2xl border border-white/10" />
+        <img src="${item.image}" alt="${item.title}" class="w-full max-h-[520px] object-contain bg-[#0B2249] rounded-2xl border border-white/10" />
         <div class="space-y-4 pt-2">${paragraphs}</div>
       `;
 
@@ -602,15 +645,14 @@
 
       const btn = document.getElementById('btnSubmitNews');
       btn.disabled = true;
-      btn.textContent = 'Menerbitkan ke Pojok Warga...';
+      btn.textContent = compressedBase64Photo ? 'Mengunggah Foto & Menerbitkan...' : 'Menerbitkan ke Pojok Warga...';
 
       const payload = {
         action: 'addNews',
         title: document.getElementById('inTitle').value.trim(),
         category: document.getElementById('inCategory').value,
         location: document.getElementById('inLocation').value.trim(),
-        author: document.getElementById('inAuthor').value.trim(),
-        image: document.getElementById('inImage').value.trim(),
+        imageBase64: compressedBase64Photo,
         excerpt: document.getElementById('inExcerpt').value.trim(),
         content: document.getElementById('inContent').value.trim(),
         isFeatured: document.getElementById('inFeatured').checked,
@@ -626,6 +668,7 @@
         if (result.status === 'success') {
           alert(result.message);
           document.getElementById('publishForm').reset();
+          clearSelectedPhoto();
           await fetchNews();
           switchNav('beranda');
         } else {
@@ -636,7 +679,7 @@
       }
 
       btn.disabled = false;
-      btn.textContent = 'Terbitkan Berita (Admin)';
+      btn.textContent = 'Terbitkan Berita & Foto (Admin)';
     }
 
     initAdminAccess();
