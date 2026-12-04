@@ -220,16 +220,92 @@
           <p class="text-[11px] text-slate-400">Jika diisi, video akan otomatis tampil dengan pemutar video di dalam berita.</p>
         </div>
 
-        <div class="bg-[#051229] border border-dashed border-[#FFD200]/40 rounded-xl p-3.5 space-y-2.5">
-          <label class="block text-xs font-bold text-[#FFD200]">📷 Unggah Foto / Sampul Berita (Otomatis Cap Air POJOK WARGA)</label>
+        <!-- KOTAK UNGGAH & EDIT FOTO SEBELUM POSTING -->
+        <div class="bg-[#051229] border border-dashed border-[#FFD200]/40 rounded-xl p-3.5 space-y-3">
+          <label class="block text-xs font-bold text-[#FFD200]">📷 Unggah & Sesuaikan Foto Sebelum Posting</label>
           <input id="inPhotoFile" type="file" accept="image/*" onchange="handlePhotoSelect(event)"
             class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#FFD200] file:text-[#051229] hover:file:bg-yellow-300 cursor-pointer" />
-          
-          <div id="photoPreviewBox" class="hidden relative pt-1">
-            <img id="photoPreviewImg" src="" alt="Pratinjau Foto" class="w-full max-h-56 object-contain bg-[#071936] rounded-xl border border-white/15" />
-            <button type="button" onclick="clearSelectedPhoto()" class="mt-2 text-xs text-rose-400 hover:underline">
-              ✕ Hapus Foto Pilihan
-            </button>
+
+          <!-- PANEL EDITOR FOTO INTERAKTIF DALAM KOTAK -->
+          <div id="photoEditorBox" class="hidden space-y-3 pt-2 border-t border-white/10">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-300">Bingkai / Rasio Kotak:</span>
+              <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                <button type="button" onclick="setCropAspect('16/9')" data-ratio="16/9" class="ratio-btn bg-[#FFD200] text-[#051229] px-2.5 py-1 rounded-lg">16:9</button>
+                <button type="button" onclick="setCropAspect('4/3')" data-ratio="4/3" class="ratio-btn bg-white/10 text-slate-300 px-2.5 py-1 rounded-lg">4:3</button>
+                <button type="button" onclick="setCropAspect('1/1')" data-ratio="1/1" class="ratio-btn bg-white/10 text-slate-300 px-2.5 py-1 rounded-lg">1:1</button>
+                <button type="button" onclick="rotatePhoto90()" class="bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2.5 py-1 rounded-lg">↻ Putar</button>
+              </div>
+            </div>
+
+            <!-- KANVAS KOTAK PRATINJAU (BISA DIGESER / DRAG) -->
+            <div class="flex justify-center">
+              <div id="cropStage"
+                onpointerdown="startCropDrag(event)"
+                onpointermove="moveCropDrag(event)"
+                onpointerup="endCropDrag()"
+                onpointercancel="endCropDrag()"
+                class="relative w-full max-w-md aspect-[16/9] bg-black rounded-xl overflow-hidden border border-[#FFD200]/50 cursor-grab active:cursor-grabbing select-none touch-none flex items-center justify-center">
+                <img id="cropSourceImg" src="" alt="Editor Foto" draggable="false"
+                  class="max-w-none pointer-events-none transition-transform duration-75" />
+                <!-- Panduan cap air samar di tengah kotak -->
+                <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <span class="text-white/35 font-extrabold tracking-wider text-lg sm:text-2xl drop-shadow">POJOK WARGA</span>
+                </div>
+                <span class="pointer-events-none absolute bottom-2 left-2 bg-black/70 text-[10px] text-slate-200 px-2 py-0.5 rounded">
+                  Geser foto untuk atur posisi
+                </span>
+              </div>
+            </div>
+
+            <!-- KONTROL ZOOM & GESER PRESISI -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] bg-[#071936] p-2.5 rounded-xl border border-white/10">
+              <div>
+                <div class="flex justify-between text-slate-300 mb-1">
+                  <span>Perbesar (Zoom)</span>
+                  <span id="zoomLabel" class="font-bold text-[#FFD200]">100%</span>
+                </div>
+                <input id="cropZoom" type="range" min="1" max="2.5" step="0.05" value="1" oninput="updateCropTransform()" class="w-full accent-[#FFD200]" />
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-300 mb-1">
+                  <span>Geser Kiri/Kanan</span>
+                  <span id="panXLabel" class="font-bold text-[#FFD200]">0%</span>
+                </div>
+                <input id="cropPanX" type="range" min="-50" max="50" step="1" value="0" oninput="updateCropTransform()" class="w-full accent-[#FFD200]" />
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-300 mb-1">
+                  <span>Geser Atas/Bawah</span>
+                  <span id="panYLabel" class="font-bold text-[#FFD200]">0%</span>
+                </div>
+                <input id="cropPanY" type="range" min="-50" max="50" step="1" value="0" oninput="updateCropTransform()" class="w-full accent-[#FFD200]" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" onclick="resetCropSettings()" class="text-xs text-slate-300 hover:text-white underline">
+                Reset Posisi
+              </button>
+              <button type="button" onclick="applyCropAndWatermark()"
+                class="bg-emerald-400 hover:bg-emerald-300 text-[#051229] font-extrabold text-xs px-4 py-2 rounded-xl transition shadow">
+                ✓ Terapkan Potongan & Cap Air
+              </button>
+            </div>
+          </div>
+
+          <!-- HASIL AKHIR FOTO SIAP POSTING -->
+          <div id="photoPreviewBox" class="hidden relative pt-2 border-t border-white/10">
+            <p class="text-[11px] font-bold text-emerald-400 mb-1.5">Hasil Akhir Foto Siap Diposting:</p>
+            <img id="photoPreviewImg" src="" alt="Pratinjau Hasil Foto" class="w-full max-h-56 object-contain bg-[#071936] rounded-xl border border-emerald-400/40" />
+            <div class="flex items-center gap-3 mt-2">
+              <button type="button" onclick="reopenPhotoEditor()" class="text-xs text-[#FFD200] hover:underline font-semibold">
+                ✎ Edit Ulang Bingkai Foto
+              </button>
+              <button type="button" onclick="clearSelectedPhoto()" class="text-xs text-rose-400 hover:underline">
+                ✕ Hapus Foto Pilihan
+              </button>
+            </div>
           </div>
         </div>
 
@@ -366,11 +442,19 @@
     ];
     let autoWeatherText = 'Memuat...';
     let currentCategory = 'TERBARU';
-    let currentFootballSub = 'SEMUA'; // SEMUA | LOKAL | NASIONAL | INTERNASIONAL
+    let currentFootballSub = 'SEMUA';
     let activeArticleId = null;
     let savedIds = JSON.parse(localStorage.getItem('pw_saved_ids') || '[]');
     let isAdminMode = false;
     let compressedBase64Photo = '';
+
+    // State editor foto sebelum posting
+    let rawUploadedDataUrl = '';
+    let cropRatio = '16/9';
+    let cropRotation = 0;
+    let isDraggingCrop = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
 
     // =========================================================
     // CUACA LOKAL OTOMATIS (BUNGBULANG, KAB. GARUT - OPEN-METEO)
@@ -535,57 +619,175 @@
       }
     }
 
+    // =========================================================
+    // EDITOR & PENYESUAIAN FOTO DALAM KOTAK SEBELUM POSTING
+    // =========================================================
     function handlePhotoSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
 
       const reader = new FileReader();
       reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 800;
-          let width = img.width;
-          let height = img.height;
+        rawUploadedDataUrl = e.target.result;
+        compressedBase64Photo = '';
+        cropRatio = '16/9';
+        cropRotation = 0;
+        resetCropSettings(false);
+        setCropAspect('16/9');
 
-          if (width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
-          }
-
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-
-          // CAP AIR (WATERMARK) SAMAR DI TENGAH FOTO: POJOK WARGA
-          ctx.save();
-          const fontSize = Math.max(22, Math.round(width * 0.065));
-          ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-          ctx.shadowBlur = 8;
-          ctx.shadowOffsetX = 0;
-          ctx.shadowOffsetY = 2;
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-          ctx.fillText('POJOK WARGA', width / 2, height / 2);
-          ctx.restore();
-
-          compressedBase64Photo = canvas.toDataURL('image/jpeg', 0.65);
-          document.getElementById('photoPreviewImg').src = compressedBase64Photo;
-          document.getElementById('photoPreviewBox').classList.remove('hidden');
-        };
-        img.src = e.target.result;
+        document.getElementById('cropSourceImg').src = rawUploadedDataUrl;
+        document.getElementById('photoEditorBox').classList.remove('hidden');
+        document.getElementById('photoPreviewBox').classList.add('hidden');
       };
       reader.readAsDataURL(file);
     }
 
+    function setCropAspect(ratio) {
+      cropRatio = ratio;
+      const stage = document.getElementById('cropStage');
+      stage.classList.remove('aspect-[16/9]', 'aspect-[4/3]', 'aspect-[1/1]');
+      if (ratio === '16/9') stage.classList.add('aspect-[16/9]');
+      if (ratio === '4/3') stage.classList.add('aspect-[4/3]');
+      if (ratio === '1/1') stage.classList.add('aspect-[1/1]');
+
+      document.querySelectorAll('.ratio-btn').forEach(btn => {
+        const active = btn.dataset.ratio === ratio;
+        btn.classList.toggle('bg-[#FFD200]', active);
+        btn.classList.toggle('text-[#051229]', active);
+        btn.classList.toggle('bg-white/10', !active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+      updateCropTransform();
+    }
+
+    function rotatePhoto90() {
+      cropRotation = (cropRotation + 90) % 360;
+      updateCropTransform();
+    }
+
+    function resetCropSettings(shouldUpdate = true) {
+      document.getElementById('cropZoom').value = '1';
+      document.getElementById('cropPanX').value = '0';
+      document.getElementById('cropPanY').value = '0';
+      cropRotation = 0;
+      if (shouldUpdate) updateCropTransform();
+    }
+
+    function updateCropTransform() {
+      const zoom = parseFloat(document.getElementById('cropZoom').value || '1');
+      const panX = parseFloat(document.getElementById('cropPanX').value || '0');
+      const panY = parseFloat(document.getElementById('cropPanY').value || '0');
+
+      document.getElementById('zoomLabel').textContent = `${Math.round(zoom * 100)}%`;
+      document.getElementById('panXLabel').textContent = `${panX > 0 ? '+' : ''}${panX}%`;
+      document.getElementById('panYLabel').textContent = `${panY > 0 ? '+' : ''}${panY}%`;
+
+      const imgEl = document.getElementById('cropSourceImg');
+      imgEl.style.transform = `translate(${panX * 2}px, ${panY * 2}px) rotate(${cropRotation}deg) scale(${zoom})`;
+    }
+
+    function startCropDrag(e) {
+      isDraggingCrop = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+    }
+
+    function moveCropDrag(e) {
+      if (!isDraggingCrop) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+
+      const panXInput = document.getElementById('cropPanX');
+      const panYInput = document.getElementById('cropPanY');
+
+      const nextX = Math.max(-50, Math.min(50, parseFloat(panXInput.value) + dx * 0.35));
+      const nextY = Math.max(-50, Math.min(50, parseFloat(panYInput.value) + dy * 0.35));
+
+      panXInput.value = Math.round(nextX);
+      panYInput.value = Math.round(nextY);
+      updateCropTransform();
+    }
+
+    function endCropDrag() {
+      isDraggingCrop = false;
+    }
+
+    function applyCropAndWatermark() {
+      if (!rawUploadedDataUrl) return;
+      const img = new Image();
+      img.onload = function() {
+        const outWidth = 800;
+        let outHeight = 450; // 16:9
+        if (cropRatio === '4/3') outHeight = 600;
+        if (cropRatio === '1/1') outHeight = 800;
+
+        const zoom = parseFloat(document.getElementById('cropZoom').value || '1');
+        const panX = parseFloat(document.getElementById('cropPanX').value || '0') / 100;
+        const panY = parseFloat(document.getElementById('cropPanY').value || '0') / 100;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = outWidth;
+        canvas.height = outHeight;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#051229';
+        ctx.fillRect(0, 0, outWidth, outHeight);
+
+        ctx.save();
+        ctx.translate(outWidth / 2 + panX * outWidth * 0.5, outHeight / 2 + panY * outHeight * 0.5);
+        ctx.rotate((cropRotation * Math.PI) / 180);
+
+        const isRotated90 = cropRotation === 90 || cropRotation === 270;
+        const effW = isRotated90 ? img.height : img.width;
+        const effH = isRotated90 ? img.width : img.height;
+
+        // Skala cover agar memenuhi kotak sesuai pilihan zoom
+        const coverScale = Math.max(outWidth / effW, outHeight / effH) * zoom;
+        const drawW = img.width * coverScale;
+        const drawH = img.height * coverScale;
+
+        ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
+
+        // CAP AIR (WATERMARK) SAMAR DI TENGAH FOTO: POJOK WARGA
+        ctx.save();
+        const fontSize = Math.max(24, Math.round(outWidth * 0.065));
+        ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 2;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.fillText('POJOK WARGA', outWidth / 2, outHeight / 2);
+        ctx.restore();
+
+        compressedBase64Photo = canvas.toDataURL('image/jpeg', 0.7);
+        document.getElementById('photoPreviewImg').src = compressedBase64Photo;
+        document.getElementById('photoPreviewBox').classList.remove('hidden');
+        document.getElementById('photoEditorBox').classList.add('hidden');
+      };
+      img.src = rawUploadedDataUrl;
+    }
+
+    function reopenPhotoEditor() {
+      if (!rawUploadedDataUrl) return;
+      document.getElementById('photoEditorBox').classList.remove('hidden');
+      document.getElementById('photoPreviewBox').classList.add('hidden');
+      updateCropTransform();
+    }
+
     function clearSelectedPhoto() {
       compressedBase64Photo = '';
+      rawUploadedDataUrl = '';
       document.getElementById('inPhotoFile').value = '';
       document.getElementById('photoPreviewImg').src = '';
+      document.getElementById('cropSourceImg').src = '';
       document.getElementById('photoPreviewBox').classList.add('hidden');
+      document.getElementById('photoEditorBox').classList.add('hidden');
     }
 
     async function fetchNews(forceAlert = false) {
@@ -638,7 +840,6 @@
       currentCategory = cat;
       switchNav('beranda');
 
-      // Tampilkan atau sembunyikan sub-tab khusus Sepak Bola
       const subBar = document.getElementById('footballSubTabs');
       if (cat === 'SEPAK BOLA') {
         subBar.classList.remove('hidden');
@@ -1076,6 +1277,12 @@
       if (!isAdminMode) {
         alert('Akses ditolak!');
         return;
+      }
+
+      // Jika foto dipilih tapi tombol Terapkan belum diklik, terapkan otomatis terlebih dahulu
+      if (rawUploadedDataUrl && !compressedBase64Photo) {
+        applyCropAndWatermark();
+        await new Promise(resolve => setTimeout(resolve, 250));
       }
 
       const editId = document.getElementById('editNewsId').value;
