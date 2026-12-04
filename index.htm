@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>POJOK WARGA — Suara Kampung, Kabar Nyata Untuk Dunia</title>
-  <meta name="description" content="Portal berita warga menyajikan info kampung, peristiwa lokal, ekonomi rakyat, literasi & pemuda, video liputan warga, serta ragam potensi daerah." />
+  <meta name="description" content="Portal berita warga menyajikan info kampung, peristiwa lokal, ekonomi rakyat, sepak bola lokal hingga internasional, literasi & pemuda, serta video liputan warga." />
   <link rel="icon" type="image/jpeg" href="logo.jpeg" />
   <meta property="og:image" content="logo.jpeg" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -57,7 +57,7 @@
   <!-- HEADER UTAMA -->
   <header class="sticky top-0 z-40 bg-[#051229]/95 backdrop-blur-md border-b border-white/10">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchNav('beranda')">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="setCategory('TERBARU')">
         <img src="logo.jpeg" alt="Logo POJOK WARGA" class="w-9 h-9 rounded-lg object-cover border border-white/15 shadow" />
         <div>
           <h1 class="font-extrabold tracking-tight text-base md:text-lg leading-none text-white">
@@ -70,7 +70,7 @@
       <!-- Pencarian -->
       <div class="flex-1 max-w-md">
         <div class="relative">
-          <input id="searchInput" type="text" placeholder="Cari kabar, video liputan, kampung..."
+          <input id="searchInput" type="text" placeholder="Cari kabar, sepak bola, video liputan..."
             oninput="renderAll()"
             class="w-full bg-white/10 border border-white/15 rounded-full pl-9 pr-4 py-1.5 text-xs md:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#FFD200]" />
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -97,9 +97,12 @@
       </div>
     </div>
 
-    <!-- TAB KATEGORI POJOK WARGA -->
+    <!-- TAB KATEGORI UTAMA POJOK WARGA -->
     <nav id="categoryTabs" class="max-w-6xl mx-auto px-4 flex gap-5 overflow-x-auto no-scrollbar border-t border-white/5 text-xs font-bold tracking-wide">
       <button onclick="setCategory('TERBARU')" data-cat="TERBARU" class="cat-btn py-3 border-b-2 border-[#FFD200] text-white shrink-0">TERBARU</button>
+      <button onclick="setCategory('SEPAK BOLA')" data-cat="SEPAK BOLA" class="cat-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-white shrink-0 flex items-center gap-1">
+        <span>⚽ SEPAK BOLA</span>
+      </button>
       <button onclick="setCategory('VIDEO WARGA')" data-cat="VIDEO WARGA" class="cat-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-white shrink-0 flex items-center gap-1">
         <span>🎬 VIDEO WARGA</span>
       </button>
@@ -109,6 +112,25 @@
       <button onclick="setCategory('LITERASI & PEMUDA')" data-cat="LITERASI & PEMUDA" class="cat-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">LITERASI & PEMUDA</button>
       <button onclick="setCategory('RAGAM KAMPUNG')" data-cat="RAGAM KAMPUNG" class="cat-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">RAGAM KAMPUNG</button>
     </nav>
+
+    <!-- SUB-TAB KHUSUS SEPAK BOLA (LOKAL, NASIONAL, INTERNASIONAL) -->
+    <div id="footballSubTabs" class="hidden bg-[#081D42] border-t border-white/10">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px] font-bold">
+        <span class="text-slate-400 mr-1 shrink-0">Cakupan:</span>
+        <button onclick="setFootballSub('SEMUA')" data-sub="SEMUA" class="sub-bola-btn bg-[#FFD200] text-[#051229] px-3 py-1 rounded-full shrink-0 transition">
+          Semua Bola
+        </button>
+        <button onclick="setFootballSub('LOKAL')" data-sub="LOKAL" class="sub-bola-btn bg-white/10 text-slate-300 hover:text-white px-3 py-1 rounded-full shrink-0 transition">
+          🏟️ Lokal
+        </button>
+        <button onclick="setFootballSub('NASIONAL')" data-sub="NASIONAL" class="sub-bola-btn bg-white/10 text-slate-300 hover:text-white px-3 py-1 rounded-full shrink-0 transition">
+          🇮🇩 Nasional
+        </button>
+        <button onclick="setFootballSub('INTERNASIONAL')" data-sub="INTERNASIONAL" class="sub-bola-btn bg-white/10 text-slate-300 hover:text-white px-3 py-1 rounded-full shrink-0 transition">
+          🌍 Internasional
+        </button>
+      </div>
+    </div>
   </header>
 
   <!-- KONTEN UTAMA -->
@@ -164,7 +186,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Judul Berita / Liputan Video *</label>
-          <input id="inTitle" type="text" required placeholder="Tulis judul berita atau liputan video..."
+          <input id="inTitle" type="text" required placeholder="Tulis judul berita atau liputan..."
             class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none" />
         </div>
 
@@ -173,6 +195,9 @@
             <label class="block text-xs font-semibold text-slate-300 mb-1">Kanal Kategori *</label>
             <select id="inCategory" onchange="toggleVideoField()" class="w-full bg-[#051229] border border-white/15 rounded-xl px-3 py-2.5 text-white focus:border-[#FFD200] focus:outline-none">
               <option value="INFO WARGA">INFO WARGA</option>
+              <option value="SEPAK BOLA - LOKAL">⚽ SEPAK BOLA - LOKAL</option>
+              <option value="SEPAK BOLA - NASIONAL">⚽ SEPAK BOLA - NASIONAL</option>
+              <option value="SEPAK BOLA - INTERNASIONAL">⚽ SEPAK BOLA - INTERNASIONAL</option>
               <option value="VIDEO WARGA">🎬 VIDEO WARGA (Liputan Video)</option>
               <option value="PERISTIWA">PERISTIWA</option>
               <option value="EKONOMI RAKYAT">EKONOMI RAKYAT</option>
@@ -181,15 +206,15 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Lokasi Kejadian / Kampung *</label>
-            <input id="inLocation" type="text" required placeholder="Contoh: Desa Wangunjaya, Bungbulang"
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Lokasi Kejadian / Stadion / Kampung *</label>
+            <input id="inLocation" type="text" required placeholder="Contoh: Lapang Cisuren / Bandung / Eropa"
               class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none" />
           </div>
         </div>
 
         <!-- INPUT TAUTAN VIDEO (YOUTUBE / SHORTS / GOOGLE DRIVE) -->
         <div id="videoUrlBox" class="bg-[#051229] border border-sky-400/40 rounded-xl p-3.5 space-y-1.5">
-          <label class="block text-xs font-bold text-sky-300">🎬 Tautan Video Liputan (YouTube / YouTube Shorts / Google Drive)</label>
+          <label class="block text-xs font-bold text-sky-300">🎬 Tautan Video Liputan / Highlight (YouTube / Shorts / Google Drive)</label>
           <input id="inVideoUrl" type="url" placeholder="Tempel link video YouTube atau Google Drive (opsional jika hanya foto)"
             class="w-full bg-[#071936] border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:border-[#FFD200] focus:outline-none" />
           <p class="text-[11px] text-slate-400">Jika diisi, video akan otomatis tampil dengan pemutar video di dalam berita.</p>
@@ -210,13 +235,13 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Teras Berita (Ringkasan Singkat) *</label>
-          <textarea id="inExcerpt" rows="2" required placeholder="Tulis 1-2 kalimat inti berita atau keterangan singkat video..."
+          <textarea id="inExcerpt" rows="2" required placeholder="Tulis 1-2 kalimat inti berita..."
             class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2 text-white focus:border-[#FFD200] focus:outline-none"></textarea>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Isi Lengkap Berita / Narasi Liputan *</label>
-          <textarea id="inContent" rows="6" required placeholder="Tulis narasi lengkap liputan di sini..."
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Isi Lengkap Berita / Ulasan Pertandingan *</label>
+          <textarea id="inContent" rows="6" required placeholder="Tulis narasi lengkap berita di sini..."
             class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none"></textarea>
         </div>
 
@@ -253,16 +278,16 @@
           <img src="logo.jpeg" alt="Logo POJOK WARGA" class="w-7 h-7 rounded object-cover border border-white/15" />
           <span class="font-extrabold text-white text-sm">POJOK <span class="text-[#FFD200]">WARGA</span></span>
         </div>
-        <p class="leading-relaxed">Media warga independen yang menyuarakan informasi kampung, peristiwa lokal, ekonomi kerakyatan, liputan video warga, dan gerakan literasi masyarakat.</p>
+        <p class="leading-relaxed">Media warga independen yang menyuarakan informasi kampung, peristiwa lokal, kabar sepak bola, ekonomi kerakyatan, dan gerakan literasi masyarakat.</p>
       </div>
       <div class="space-y-2">
         <h3 class="text-white font-bold uppercase tracking-wider text-[11px]">Kanal Utama</h3>
         <div class="flex flex-wrap gap-2">
+          <button onclick="setCategory('SEPAK BOLA')" class="hover:text-[#FFD200]">Sepak Bola</button> •
           <button onclick="setCategory('VIDEO WARGA')" class="hover:text-[#FFD200]">Video Warga</button> •
           <button onclick="setCategory('INFO WARGA')" class="hover:text-[#FFD200]">Info Warga</button> •
           <button onclick="setCategory('PERISTIWA')" class="hover:text-[#FFD200]">Peristiwa</button> •
-          <button onclick="setCategory('EKONOMI RAKYAT')" class="hover:text-[#FFD200]">Ekonomi Rakyat</button> •
-          <button onclick="setCategory('LITERASI & PEMUDA')" class="hover:text-[#FFD200]">Literasi & Pemuda</button>
+          <button onclick="setCategory('EKONOMI RAKYAT')" class="hover:text-[#FFD200]">Ekonomi Rakyat</button>
         </div>
       </div>
       <div class="space-y-2">
@@ -316,14 +341,14 @@
     <button onclick="setCategory('TERBARU')" data-nav="beranda" class="nav-btn flex flex-col items-center text-[#FFD200]">
       <span class="text-base">📰</span><span>Beranda</span>
     </button>
+    <button onclick="setCategory('SEPAK BOLA')" data-nav="bola" class="nav-btn flex flex-col items-center text-slate-400">
+      <span class="text-base">⚽</span><span>Bola</span>
+    </button>
     <button onclick="setCategory('VIDEO WARGA')" data-nav="video" class="nav-btn flex flex-col items-center text-slate-400">
       <span class="text-base">🎬</span><span>Video</span>
     </button>
     <button onclick="switchNav('sorotan')" data-nav="sorotan" class="nav-btn flex flex-col items-center text-slate-400">
       <span class="text-base">🔥</span><span>Sorotan</span>
-    </button>
-    <button onclick="switchNav('tersimpan')" data-nav="tersimpan" class="nav-btn flex flex-col items-center text-slate-400">
-      <span class="text-base">🔖</span><span>Tersimpan</span>
     </button>
     <button id="btnAdminMobile" onclick="openCreateForm()" data-nav="kirim" class="nav-btn hidden flex-col items-center text-slate-400">
       <span class="text-base">🔐</span><span>Admin</span>
@@ -337,10 +362,11 @@
       { nama: 'Beras Lokal', nilai: 'Rp14.000/kg', warna: 'kuning' },
       { nama: 'Gula Aren', nilai: 'Rp24.000/kg', warna: 'hijau' },
       { nama: 'Kapulaga Kering', nilai: 'Rp85.000/kg', warna: 'putih' },
-      { nama: 'Cuaca Lokal', nilai: 'Memuat...', warna: 'biru' }
+      { nama: 'Cuaca Bungbulang', nilai: 'Memuat...', warna: 'biru' }
     ];
     let autoWeatherText = 'Memuat...';
     let currentCategory = 'TERBARU';
+    let currentFootballSub = 'SEMUA'; // SEMUA | LOKAL | NASIONAL | INTERNASIONAL
     let activeArticleId = null;
     let savedIds = JSON.parse(localStorage.getItem('pw_saved_ids') || '[]');
     let isAdminMode = false;
@@ -361,7 +387,6 @@
 
     async function fetchLocalWeather() {
       try {
-        // Koordinat Kecamatan Bungbulang, Kabupaten Garut
         const lat = -7.4547;
         const lon = 107.6147;
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=Asia%2FJakarta`;
@@ -576,7 +601,7 @@
           if (json.infoPasar && json.infoPasar.length) {
             marketInfo = json.infoPasar;
           }
-          applyWeatherToMarketInfo(); // Pertahankan cuaca otomatis Bungbulang
+          applyWeatherToMarketInfo();
           renderMarketInfo();
           renderAll();
           checkUrlParameter();
@@ -612,6 +637,15 @@
     function setCategory(cat) {
       currentCategory = cat;
       switchNav('beranda');
+
+      // Tampilkan atau sembunyikan sub-tab khusus Sepak Bola
+      const subBar = document.getElementById('footballSubTabs');
+      if (cat === 'SEPAK BOLA') {
+        subBar.classList.remove('hidden');
+      } else {
+        subBar.classList.add('hidden');
+      }
+
       document.querySelectorAll('.cat-btn').forEach(btn => {
         if (btn.dataset.cat === cat) {
           btn.classList.add('border-[#FFD200]', 'text-white');
@@ -624,12 +658,27 @@
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isVideoNav = cat === 'VIDEO WARGA' && btn.dataset.nav === 'video';
-        const isBerandaNav = cat !== 'VIDEO WARGA' && btn.dataset.nav === 'beranda';
-        const active = isVideoNav || isBerandaNav;
+        const isBolaNav = cat === 'SEPAK BOLA' && btn.dataset.nav === 'bola';
+        const isBerandaNav = (cat !== 'VIDEO WARGA' && cat !== 'SEPAK BOLA') && btn.dataset.nav === 'beranda';
+        const active = isVideoNav || isBolaNav || isBerandaNav;
         btn.classList.toggle('text-[#FFD200]', active);
         btn.classList.toggle('text-slate-400', !active);
       });
 
+      renderAll();
+    }
+
+    function setFootballSub(sub) {
+      currentFootballSub = sub;
+      document.querySelectorAll('.sub-bola-btn').forEach(btn => {
+        if (btn.dataset.sub === sub) {
+          btn.classList.remove('bg-white/10', 'text-slate-300');
+          btn.classList.add('bg-[#FFD200]', 'text-[#051229]');
+        } else {
+          btn.classList.remove('bg-[#FFD200]', 'text-[#051229]');
+          btn.classList.add('bg-white/10', 'text-slate-300');
+        }
+      });
       renderAll();
     }
 
@@ -638,6 +687,12 @@
         alert('Akses ditolak! Halaman ini khusus untuk Admin.');
         return;
       }
+      if (viewName !== 'beranda') {
+        document.getElementById('footballSubTabs').classList.add('hidden');
+      } else if (currentCategory === 'SEPAK BOLA') {
+        document.getElementById('footballSubTabs').classList.remove('hidden');
+      }
+
       ['beranda', 'sorotan', 'tersimpan', 'kirim'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
       });
@@ -709,9 +764,25 @@
       const filtered = allNews.filter(item => {
         const media = parseItemMedia(item);
         const isVideoItem = item.category === 'VIDEO WARGA' || Boolean(media.embedInfo);
-        const matchCat = currentCategory === 'TERBARU'
-          ? true
-          : (currentCategory === 'VIDEO WARGA' ? isVideoItem : item.category === currentCategory);
+        const upperCat = (item.category || '').toUpperCase();
+
+        let matchCat = true;
+        if (currentCategory === 'TERBARU') {
+          matchCat = true;
+        } else if (currentCategory === 'VIDEO WARGA') {
+          matchCat = isVideoItem;
+        } else if (currentCategory === 'SEPAK BOLA') {
+          const isFootball = upperCat.startsWith('SEPAK BOLA');
+          if (!isFootball) {
+            matchCat = false;
+          } else if (currentFootballSub === 'SEMUA') {
+            matchCat = true;
+          } else {
+            matchCat = upperCat === `SEPAK BOLA - ${currentFootballSub}`;
+          }
+        } else {
+          matchCat = upperCat === currentCategory;
+        }
 
         const matchQuery = !q || item.title.toLowerCase().includes(q) || item.excerpt.toLowerCase().includes(q) || (item.location || '').toLowerCase().includes(q);
         return matchCat && matchQuery;
@@ -759,9 +830,16 @@
         heroContainer.innerHTML = '';
       }
 
-      const headingLabel = currentCategory === 'TERBARU'
-        ? 'Kabar Warga Terbaru'
-        : (currentCategory === 'VIDEO WARGA' ? '🎬 Video Liputan Warga' : 'Kanal: ' + currentCategory);
+      let headingLabel = 'Kabar Warga Terbaru';
+      if (currentCategory === 'VIDEO WARGA') {
+        headingLabel = '🎬 Video Liputan Warga';
+      } else if (currentCategory === 'SEPAK BOLA') {
+        headingLabel = currentFootballSub === 'SEMUA'
+          ? '⚽ Kabar Sepak Bola (Semua)'
+          : `⚽ Sepak Bola — ${currentFootballSub}`;
+      } else if (currentCategory !== 'TERBARU') {
+        headingLabel = 'Kanal: ' + currentCategory;
+      }
 
       document.getElementById('sectionHeading').innerHTML = `
         <span class="w-1.5 h-4 bg-[#FFD200] rounded-full"></span>
@@ -769,7 +847,7 @@
       `;
       document.getElementById('newsGrid').innerHTML = filtered.length
         ? filtered.map(createNewsCard).join('')
-        : `<p class="text-sm text-slate-400 col-span-full py-8 text-center">Belum ada konten pada kanal atau pencarian ini.</p>`;
+        : `<p class="text-sm text-slate-400 col-span-full py-8 text-center">Belum ada berita pada kanal atau sub-kategori ini.</p>`;
     }
 
     function createNewsCard(item) {
@@ -930,7 +1008,7 @@
     function shareCurrentArticle() {
       const shareUrl = getShareableLink();
       navigator.clipboard.writeText(shareUrl).then(() => {
-        alert('Tautan liputan dengan pratinjau berhasil disalin!');
+        alert('Tautan berita dengan pratinjau berhasil disalin!');
       });
     }
 
