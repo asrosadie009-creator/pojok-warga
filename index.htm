@@ -184,12 +184,12 @@
         </div>
 
         <div class="bg-[#051229] border border-dashed border-[#FFD200]/40 rounded-xl p-3.5 space-y-2.5">
-          <label class="block text-xs font-bold text-[#FFD200]">📷 Unggah Foto / Poster Berita (Dari Galeri HP / File)</label>
+          <label class="block text-xs font-bold text-[#FFD200]">📷 Unggah Foto / Poster Berita (Otomatis Cap Air POJOK WARGA)</label>
           <input id="inPhotoFile" type="file" accept="image/*" onchange="handlePhotoSelect(event)"
             class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#FFD200] file:text-[#051229] hover:file:bg-yellow-300 cursor-pointer" />
           
           <div id="photoPreviewBox" class="hidden relative pt-1">
-            <img id="photoPreviewImg" src="" alt="Pratinjau Foto" class="w-full max-h-56 object-cover rounded-xl border border-white/15" />
+            <img id="photoPreviewImg" src="" alt="Pratinjau Foto" class="w-full max-h-56 object-contain bg-[#071936] rounded-xl border border-white/15" />
             <button type="button" onclick="clearSelectedPhoto()" class="mt-2 text-xs text-rose-400 hover:underline">
               ✕ Hapus Foto Pilihan
             </button>
@@ -397,6 +397,26 @@
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
+
+          // =========================================================
+          // CAP AIR (WATERMARK) SAMAR DI TENGAH FOTO: POJOK WARGA
+          // =========================================================
+          ctx.save();
+          const fontSize = Math.max(22, Math.round(width * 0.065));
+          ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          // Bayangan lembut agar tetap terbaca pada latar foto terang maupun gelap
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+          ctx.shadowBlur = 8;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 2;
+
+          // Teks putih transparan (samar) tepat di titik tengah gambar
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.fillText('POJOK WARGA', width / 2, height / 2);
+          ctx.restore();
 
           compressedBase64Photo = canvas.toDataURL('image/jpeg', 0.65);
           document.getElementById('photoPreviewImg').src = compressedBase64Photo;
