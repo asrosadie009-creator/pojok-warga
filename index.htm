@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>POJOK WARGA — Suara Kampung, Kabar Nyata Untuk Dunia</title>
-  <meta name="description" content="Portal berita warga menyajikan info kampung, peristiwa lokal, ekonomi rakyat, literasi & pemuda, serta ragam potensi daerah." />
+  <meta name="description" content="Portal berita warga menyajikan info kampung, peristiwa lokal, ekonomi rakyat, literasi & pemuda, video liputan warga, serta ragam potensi daerah." />
   <link rel="icon" type="image/jpeg" href="logo.jpeg" />
   <meta property="og:image" content="logo.jpeg" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -70,7 +70,7 @@
       <!-- Pencarian -->
       <div class="flex-1 max-w-md">
         <div class="relative">
-          <input id="searchInput" type="text" placeholder="Cari kabar warga, kampung, topik..."
+          <input id="searchInput" type="text" placeholder="Cari kabar, video liputan, kampung..."
             oninput="renderAll()"
             class="w-full bg-white/10 border border-white/15 rounded-full pl-9 pr-4 py-1.5 text-xs md:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#FFD200]" />
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -81,7 +81,7 @@
 
       <!-- Tombol Panel Admin Desktop -->
       <button id="btnAdminDesktop" onclick="openCreateForm()" class="hidden items-center gap-1.5 bg-[#FFD200] hover:bg-yellow-300 text-[#051229] font-bold text-xs px-3.5 py-2 rounded-full transition">
-        <span>+ Tulis Berita</span>
+        <span>+ Tulis Berita / Video</span>
       </button>
     </div>
 
@@ -100,6 +100,9 @@
     <!-- TAB KATEGORI POJOK WARGA -->
     <nav id="categoryTabs" class="max-w-6xl mx-auto px-4 flex gap-5 overflow-x-auto no-scrollbar border-t border-white/5 text-xs font-bold tracking-wide">
       <button onclick="setCategory('TERBARU')" data-cat="TERBARU" class="cat-btn py-3 border-b-2 border-[#FFD200] text-white shrink-0">TERBARU</button>
+      <button onclick="setCategory('VIDEO WARGA')" data-cat="VIDEO WARGA" class="cat-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-white shrink-0 flex items-center gap-1">
+        <span>🎬 VIDEO WARGA</span>
+      </button>
       <button onclick="setCategory('INFO WARGA')" data-cat="INFO WARGA" class="cat-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">INFO WARGA</button>
       <button onclick="setCategory('PERISTIWA')" data-cat="PERISTIWA" class="cat-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">PERISTIWA</button>
       <button onclick="setCategory('EKONOMI RAKYAT')" data-cat="EKONOMI RAKYAT" class="cat-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-white shrink-0">EKONOMI RAKYAT</button>
@@ -146,12 +149,12 @@
       <div id="savedNewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- HALAMAN KHUSUS ADMIN (TERBIT & EDIT BERITA) -->
+    <!-- HALAMAN KHUSUS ADMIN (TERBIT & EDIT BERITA / VIDEO) -->
     <section id="view-kirim" class="hidden max-w-2xl mx-auto bg-[#0B2249] border border-[#FFD200]/40 rounded-2xl p-5 md:p-6 space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <span id="formBadge" class="bg-[#FFD200] text-[#051229] text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Mode Admin Terkunci</span>
-          <h2 id="formHeading" class="text-lg font-extrabold text-white mt-1">Publikasikan Berita Baru</h2>
+          <h2 id="formHeading" class="text-lg font-extrabold text-white mt-1">Publikasikan Berita / Video Baru</h2>
         </div>
         <button onclick="exitAdminMode()" class="text-xs text-rose-400 hover:underline font-semibold">Keluar Mode Admin</button>
       </div>
@@ -160,16 +163,17 @@
         <input type="hidden" id="editNewsId" value="" />
 
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Judul Berita *</label>
-          <input id="inTitle" type="text" required placeholder="Tulis judul berita..."
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Judul Berita / Liputan Video *</label>
+          <input id="inTitle" type="text" required placeholder="Tulis judul berita atau liputan video..."
             class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Kanal Kategori *</label>
-            <select id="inCategory" class="w-full bg-[#051229] border border-white/15 rounded-xl px-3 py-2.5 text-white focus:border-[#FFD200] focus:outline-none">
+            <select id="inCategory" onchange="toggleVideoField()" class="w-full bg-[#051229] border border-white/15 rounded-xl px-3 py-2.5 text-white focus:border-[#FFD200] focus:outline-none">
               <option value="INFO WARGA">INFO WARGA</option>
+              <option value="VIDEO WARGA">🎬 VIDEO WARGA (Liputan Video)</option>
               <option value="PERISTIWA">PERISTIWA</option>
               <option value="EKONOMI RAKYAT">EKONOMI RAKYAT</option>
               <option value="LITERASI & PEMUDA">LITERASI & PEMUDA</option>
@@ -183,8 +187,16 @@
           </div>
         </div>
 
+        <!-- INPUT TAUTAN VIDEO (YOUTUBE / SHORTS / GOOGLE DRIVE) -->
+        <div id="videoUrlBox" class="bg-[#051229] border border-sky-400/40 rounded-xl p-3.5 space-y-1.5">
+          <label class="block text-xs font-bold text-sky-300">🎬 Tautan Video Liputan (YouTube / YouTube Shorts / Google Drive)</label>
+          <input id="inVideoUrl" type="url" placeholder="Tempel link video YouTube atau Google Drive (opsional jika hanya foto)"
+            class="w-full bg-[#071936] border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:border-[#FFD200] focus:outline-none" />
+          <p class="text-[11px] text-slate-400">Jika diisi, video akan otomatis tampil dengan pemutar video di dalam berita.</p>
+        </div>
+
         <div class="bg-[#051229] border border-dashed border-[#FFD200]/40 rounded-xl p-3.5 space-y-2.5">
-          <label class="block text-xs font-bold text-[#FFD200]">📷 Unggah Foto / Poster Berita (Otomatis Cap Air POJOK WARGA)</label>
+          <label class="block text-xs font-bold text-[#FFD200]">📷 Unggah Foto / Sampul Berita (Otomatis Cap Air POJOK WARGA)</label>
           <input id="inPhotoFile" type="file" accept="image/*" onchange="handlePhotoSelect(event)"
             class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#FFD200] file:text-[#051229] hover:file:bg-yellow-300 cursor-pointer" />
           
@@ -198,13 +210,13 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Teras Berita (Ringkasan Singkat) *</label>
-          <textarea id="inExcerpt" rows="2" required placeholder="Tulis 1-2 kalimat inti berita..."
+          <textarea id="inExcerpt" rows="2" required placeholder="Tulis 1-2 kalimat inti berita atau keterangan singkat video..."
             class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2 text-white focus:border-[#FFD200] focus:outline-none"></textarea>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Isi Lengkap Berita *</label>
-          <textarea id="inContent" rows="6" required placeholder="Tulis isi lengkap berita di sini..."
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Isi Lengkap Berita / Narasi Liputan *</label>
+          <textarea id="inContent" rows="6" required placeholder="Tulis narasi lengkap liputan di sini..."
             class="w-full bg-[#051229] border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:border-[#FFD200] focus:outline-none"></textarea>
         </div>
 
@@ -223,7 +235,7 @@
         <div class="flex gap-2">
           <button id="btnSubmitNews" type="submit"
             class="flex-1 bg-[#FFD200] hover:bg-yellow-300 text-[#051229] font-extrabold py-3 rounded-xl transition shadow-lg">
-            Terbitkan Berita & Foto (Admin)
+            Terbitkan Berita / Video (Admin)
           </button>
           <button id="btnCancelEdit" type="button" onclick="openCreateForm()" class="hidden bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-3 rounded-xl text-xs">
             Batal Edit
@@ -241,11 +253,12 @@
           <img src="logo.jpeg" alt="Logo POJOK WARGA" class="w-7 h-7 rounded object-cover border border-white/15" />
           <span class="font-extrabold text-white text-sm">POJOK <span class="text-[#FFD200]">WARGA</span></span>
         </div>
-        <p class="leading-relaxed">Media warga independen yang menyuarakan informasi kampung, peristiwa lokal, ekonomi kerakyatan, dan gerakan literasi masyarakat.</p>
+        <p class="leading-relaxed">Media warga independen yang menyuarakan informasi kampung, peristiwa lokal, ekonomi kerakyatan, liputan video warga, dan gerakan literasi masyarakat.</p>
       </div>
       <div class="space-y-2">
         <h3 class="text-white font-bold uppercase tracking-wider text-[11px]">Kanal Utama</h3>
         <div class="flex flex-wrap gap-2">
+          <button onclick="setCategory('VIDEO WARGA')" class="hover:text-[#FFD200]">Video Warga</button> •
           <button onclick="setCategory('INFO WARGA')" class="hover:text-[#FFD200]">Info Warga</button> •
           <button onclick="setCategory('PERISTIWA')" class="hover:text-[#FFD200]">Peristiwa</button> •
           <button onclick="setCategory('EKONOMI RAKYAT')" class="hover:text-[#FFD200]">Ekonomi Rakyat</button> •
@@ -260,7 +273,7 @@
     </div>
   </footer>
 
-  <!-- MODAL BACA BERITA LENGKAP + SHARE WHATSAPP -->
+  <!-- MODAL BACA BERITA LENGKAP + PEMUTAR VIDEO + SHARE WHATSAPP -->
   <div id="articleModal" class="fixed inset-0 z-50 hidden bg-[#051229]/95 overflow-y-auto">
     <div class="max-w-3xl mx-auto px-4 py-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 sticky top-0 bg-[#051229]/95 py-3 border-b border-white/10 z-10">
@@ -300,8 +313,11 @@
 
   <!-- NAVIGASI BAWAH MOBILE -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#051229]/95 backdrop-blur-md border-t border-white/10 flex justify-around py-2 md:hidden text-[11px] font-semibold">
-    <button onclick="switchNav('beranda')" data-nav="beranda" class="nav-btn flex flex-col items-center text-[#FFD200]">
+    <button onclick="setCategory('TERBARU')" data-nav="beranda" class="nav-btn flex flex-col items-center text-[#FFD200]">
       <span class="text-base">📰</span><span>Beranda</span>
+    </button>
+    <button onclick="setCategory('VIDEO WARGA')" data-nav="video" class="nav-btn flex flex-col items-center text-slate-400">
+      <span class="text-base">🎬</span><span>Video</span>
     </button>
     <button onclick="switchNav('sorotan')" data-nav="sorotan" class="nav-btn flex flex-col items-center text-slate-400">
       <span class="text-base">🔥</span><span>Sorotan</span>
@@ -321,13 +337,122 @@
       { nama: 'Beras Lokal', nilai: 'Rp14.000/kg', warna: 'kuning' },
       { nama: 'Gula Aren', nilai: 'Rp24.000/kg', warna: 'hijau' },
       { nama: 'Kapulaga Kering', nilai: 'Rp85.000/kg', warna: 'putih' },
-      { nama: 'Cuaca Lokal', nilai: 'Cerah Berawan', warna: 'biru' }
+      { nama: 'Cuaca Lokal', nilai: 'Memuat...', warna: 'biru' }
     ];
+    let autoWeatherText = 'Memuat...';
     let currentCategory = 'TERBARU';
     let activeArticleId = null;
     let savedIds = JSON.parse(localStorage.getItem('pw_saved_ids') || '[]');
     let isAdminMode = false;
     let compressedBase64Photo = '';
+
+    // =========================================================
+    // CUACA LOKAL OTOMATIS (BUNGBULANG, KAB. GARUT - OPEN-METEO)
+    // =========================================================
+    function translateWeatherCode(code) {
+      if (code === 0) return '☀️ Cerah';
+      if (code >= 1 && code <= 3) return '⛅ Berawan';
+      if (code === 45 || code === 48) return '🌫️ Berkabut';
+      if (code >= 51 && code <= 57) return '🌦️ Gerimis';
+      if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return '🌧️ Hujan';
+      if (code >= 95 && code <= 99) return '⛈️ Hujan Petir';
+      return '🌤️ Cerah Berawan';
+    }
+
+    async function fetchLocalWeather() {
+      try {
+        // Koordinat Kecamatan Bungbulang, Kabupaten Garut
+        const lat = -7.4547;
+        const lon = 107.6147;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=Asia%2FJakarta`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data && data.current) {
+          const temp = Math.round(data.current.temperature_2m);
+          const desc = translateWeatherCode(data.current.weather_code);
+          autoWeatherText = `${desc} ${temp}°C`;
+          applyWeatherToMarketInfo();
+          renderMarketInfo();
+        }
+      } catch (err) {
+        autoWeatherText = '⛅ Cerah Berawan';
+        applyWeatherToMarketInfo();
+        renderMarketInfo();
+      }
+    }
+
+    function applyWeatherToMarketInfo() {
+      const idx = marketInfo.findIndex(item =>
+        (item.nama || '').toLowerCase().includes('cuaca')
+      );
+      if (idx !== -1) {
+        marketInfo[idx].nama = 'Cuaca Bungbulang';
+        marketInfo[idx].nilai = autoWeatherText;
+        marketInfo[idx].warna = 'biru';
+      } else {
+        marketInfo.push({
+          nama: 'Cuaca Bungbulang',
+          nilai: autoWeatherText,
+          warna: 'biru'
+        });
+      }
+    }
+
+    // =========================================================
+    // PARSER TAUTAN VIDEO (YOUTUBE / SHORTS / GOOGLE DRIVE)
+    // =========================================================
+    function extractVideoEmbed(url) {
+      if (!url) return null;
+      const cleanUrl = url.trim();
+
+      const ytMatch = cleanUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch && ytMatch[1]) {
+        const videoId = ytMatch[1];
+        const isShorts = cleanUrl.includes('/shorts/');
+        return {
+          type: 'youtube',
+          isShorts: isShorts,
+          embedUrl: `https://www.youtube.com/embed/${videoId}?rel=0`,
+          thumbUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+        };
+      }
+
+      const driveMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (driveMatch && driveMatch[1]) {
+        return {
+          type: 'drive',
+          isShorts: false,
+          embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview`,
+          thumbUrl: ''
+        };
+      }
+
+      return null;
+    }
+
+    function parseItemMedia(item) {
+      let rawContent = item.content || '';
+      let videoUrl = item.videoUrl || '';
+
+      const tagMatch = rawContent.match(/\[VIDEO:(https?:\/\/[^\]]+)\]/i);
+      if (tagMatch) {
+        if (!videoUrl) videoUrl = tagMatch[1].trim();
+        rawContent = rawContent.replace(tagMatch[0], '').trim();
+      }
+
+      const embedInfo = extractVideoEmbed(videoUrl);
+      const displayImage = (item.image && !item.image.includes('unsplash'))
+        ? item.image
+        : (embedInfo && embedInfo.thumbUrl ? embedInfo.thumbUrl : (item.image || 'logo.jpeg'));
+
+      return {
+        cleanContent: rawContent,
+        videoUrl: videoUrl,
+        embedInfo: embedInfo,
+        displayImage: displayImage
+      };
+    }
 
     function startLiveClock() {
       const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -375,6 +500,16 @@
       switchNav('beranda');
     }
 
+    function toggleVideoField() {
+      const cat = document.getElementById('inCategory').value;
+      const box = document.getElementById('videoUrlBox');
+      if (cat === 'VIDEO WARGA') {
+        box.classList.add('border-[#FFD200]', 'bg-[#071936]');
+      } else {
+        box.classList.remove('border-[#FFD200]', 'bg-[#071936]');
+      }
+    }
+
     function handlePhotoSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -398,22 +533,16 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          // =========================================================
           // CAP AIR (WATERMARK) SAMAR DI TENGAH FOTO: POJOK WARGA
-          // =========================================================
           ctx.save();
           const fontSize = Math.max(22, Math.round(width * 0.065));
           ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-
-          // Bayangan lembut agar tetap terbaca pada latar foto terang maupun gelap
           ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
           ctx.shadowBlur = 8;
           ctx.shadowOffsetX = 0;
           ctx.shadowOffsetY = 2;
-
-          // Teks putih transparan (samar) tepat di titik tengah gambar
           ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
           ctx.fillText('POJOK WARGA', width / 2, height / 2);
           ctx.restore();
@@ -447,10 +576,14 @@
           if (json.infoPasar && json.infoPasar.length) {
             marketInfo = json.infoPasar;
           }
+          applyWeatherToMarketInfo(); // Pertahankan cuaca otomatis Bungbulang
           renderMarketInfo();
           renderAll();
           checkUrlParameter();
-          if (forceAlert) alert('Data terbaru berhasil dimuat!');
+          if (forceAlert) {
+            await fetchLocalWeather();
+            alert('Data berita & cuaca terbaru berhasil dimuat!');
+          }
         }
       } catch (err) {
         console.error(err);
@@ -488,6 +621,15 @@
           btn.classList.add('border-transparent', 'text-slate-400');
         }
       });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isVideoNav = cat === 'VIDEO WARGA' && btn.dataset.nav === 'video';
+        const isBerandaNav = cat !== 'VIDEO WARGA' && btn.dataset.nav === 'beranda';
+        const active = isVideoNav || isBerandaNav;
+        btn.classList.toggle('text-[#FFD200]', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+
       renderAll();
     }
 
@@ -513,8 +655,9 @@
       document.getElementById('editNewsId').value = '';
       document.getElementById('publishForm').reset();
       clearSelectedPhoto();
-      document.getElementById('formHeading').textContent = 'Publikasikan Berita Baru';
-      document.getElementById('btnSubmitNews').textContent = 'Terbitkan Berita & Foto (Admin)';
+      toggleVideoField();
+      document.getElementById('formHeading').textContent = 'Publikasikan Berita / Video Baru';
+      document.getElementById('btnSubmitNews').textContent = 'Terbitkan Berita / Video (Admin)';
       document.getElementById('btnCancelEdit').classList.add('hidden');
       switchNav('kirim');
     }
@@ -524,24 +667,28 @@
       const item = allNews.find(n => n.id === id);
       if (!item) return;
 
+      const media = parseItemMedia(item);
+
       document.getElementById('editNewsId').value = item.id;
       document.getElementById('inTitle').value = item.title;
       document.getElementById('inCategory').value = item.category;
       document.getElementById('inLocation').value = item.location;
+      document.getElementById('inVideoUrl').value = media.videoUrl || '';
       document.getElementById('inExcerpt').value = item.excerpt;
-      document.getElementById('inContent').value = item.content;
+      document.getElementById('inContent').value = media.cleanContent;
       document.getElementById('inFeatured').checked = item.isFeatured;
       clearSelectedPhoto();
+      toggleVideoField();
 
-      document.getElementById('formHeading').textContent = 'Edit Berita Terbit';
-      document.getElementById('btnSubmitNews').textContent = 'Simpan Perubahan Berita';
+      document.getElementById('formHeading').textContent = 'Edit Berita / Video Terbit';
+      document.getElementById('btnSubmitNews').textContent = 'Simpan Perubahan';
       document.getElementById('btnCancelEdit').classList.remove('hidden');
       switchNav('kirim');
     }
 
     async function deleteNewsItem(event, id) {
       event.stopPropagation();
-      const pin = prompt('Masukkan PIN Admin untuk menghapus berita ini:');
+      const pin = prompt('Masukkan PIN Admin untuk menghapus konten ini:');
       if (!pin) return;
 
       try {
@@ -553,14 +700,19 @@
         alert(result.message);
         if (result.status === 'success') await fetchNews();
       } catch (err) {
-        alert('Gagal menghapus berita.');
+        alert('Gagal menghapus konten.');
       }
     }
 
     function renderAll() {
       const q = document.getElementById('searchInput').value.toLowerCase().trim();
       const filtered = allNews.filter(item => {
-        const matchCat = currentCategory === 'TERBARU' || item.category === currentCategory;
+        const media = parseItemMedia(item);
+        const isVideoItem = item.category === 'VIDEO WARGA' || Boolean(media.embedInfo);
+        const matchCat = currentCategory === 'TERBARU'
+          ? true
+          : (currentCategory === 'VIDEO WARGA' ? isVideoItem : item.category === currentCategory);
+
         const matchQuery = !q || item.title.toLowerCase().includes(q) || item.excerpt.toLowerCase().includes(q) || (item.location || '').toLowerCase().includes(q);
         return matchCat && matchQuery;
       });
@@ -575,13 +727,25 @@
       const heroContainer = document.getElementById('heroContainer');
       const heroItem = filtered.find(n => n.isFeatured) || filtered[0];
       if (heroItem) {
+        const heroMedia = parseItemMedia(heroItem);
+        const heroPlayBadge = heroMedia.embedInfo ? `
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="w-16 h-16 rounded-full bg-[#FFD200]/95 text-[#051229] flex items-center justify-center text-2xl shadow-2xl">
+              ▶
+            </div>
+          </div>
+        ` : '';
+
         heroContainer.innerHTML = `
           <div onclick="openArticle('${heroItem.id}')" class="relative rounded-2xl overflow-hidden border border-white/15 cursor-pointer group shadow-xl">
-            <img src="${heroItem.image}" alt="${heroItem.title}" class="w-full h-64 sm:h-80 md:h-96 object-cover group-hover:scale-105 transition duration-500" />
+            <img src="${heroMedia.displayImage}" alt="${heroItem.title}" class="w-full h-64 sm:h-80 md:h-96 object-cover group-hover:scale-105 transition duration-500" />
+            ${heroPlayBadge}
             <div class="absolute inset-0 bg-gradient-to-t from-[#051229] via-[#051229]/60 to-transparent"></div>
             <div class="absolute bottom-0 inset-x-0 p-4 md:p-6 space-y-2">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="bg-[#FFD200] text-[#051229] text-[10px] font-extrabold px-2.5 py-0.5 rounded uppercase">${heroItem.category}</span>
+                <span class="bg-[#FFD200] text-[#051229] text-[10px] font-extrabold px-2.5 py-0.5 rounded uppercase">
+                  ${heroMedia.embedInfo ? '🎬 ' + heroItem.category : heroItem.category}
+                </span>
                 <span class="text-xs text-slate-300">📍 ${heroItem.location || 'Lokal'} • ${heroItem.date}</span>
               </div>
               <h2 class="text-lg sm:text-2xl font-extrabold text-white leading-snug group-hover:text-[#FFD200] transition">
@@ -595,16 +759,34 @@
         heroContainer.innerHTML = '';
       }
 
+      const headingLabel = currentCategory === 'TERBARU'
+        ? 'Kabar Warga Terbaru'
+        : (currentCategory === 'VIDEO WARGA' ? '🎬 Video Liputan Warga' : 'Kanal: ' + currentCategory);
+
       document.getElementById('sectionHeading').innerHTML = `
         <span class="w-1.5 h-4 bg-[#FFD200] rounded-full"></span>
-        ${currentCategory === 'TERBARU' ? 'Kabar Warga Terbaru' : 'Kanal: ' + currentCategory}
+        ${headingLabel}
       `;
       document.getElementById('newsGrid').innerHTML = filtered.length
         ? filtered.map(createNewsCard).join('')
-        : `<p class="text-sm text-slate-400 col-span-full py-8 text-center">Belum ada kabar pada kanal atau pencarian ini.</p>`;
+        : `<p class="text-sm text-slate-400 col-span-full py-8 text-center">Belum ada konten pada kanal atau pencarian ini.</p>`;
     }
 
     function createNewsCard(item) {
+      const media = parseItemMedia(item);
+      const hasVideo = Boolean(media.embedInfo);
+
+      const videoOverlay = hasVideo ? `
+        <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+          <div class="w-12 h-12 rounded-full bg-[#FFD200] text-[#051229] flex items-center justify-center text-lg font-extrabold shadow-lg group-hover:scale-110 transition">
+            ▶
+          </div>
+        </div>
+        <span class="absolute bottom-2.5 right-2.5 bg-black/80 text-[#FFD200] text-[10px] font-bold px-2 py-0.5 rounded">
+          VIDEO LIPUTAN
+        </span>
+      ` : '';
+
       const adminControls = isAdminMode ? `
         <div class="flex items-center gap-2 pt-2 border-t border-white/10">
           <button onclick="openEditForm(event, '${item.id}')" class="flex-1 bg-sky-500/20 text-sky-300 border border-sky-500/30 py-1 rounded-lg text-[11px] font-bold hover:bg-sky-500/30">
@@ -618,8 +800,9 @@
 
       return `
         <article onclick="openArticle('${item.id}')" class="bg-[#0B2249] border border-white/10 rounded-2xl overflow-hidden flex flex-col cursor-pointer hover:border-[#FFD200]/50 transition group">
-          <div class="relative h-44 overflow-hidden">
-            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          <div class="relative h-44 overflow-hidden bg-[#051229]">
+            <img src="${media.displayImage}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            ${videoOverlay}
             <span class="absolute top-3 left-3 bg-[#FFD200] text-[#051229] text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">
               ${item.category}
             </span>
@@ -661,11 +844,31 @@
       if (!item) return;
       activeArticleId = id;
 
+      const media = parseItemMedia(item);
+
       const newUrl = `${window.location.pathname}?kabar=${encodeURIComponent(id)}`;
       window.history.replaceState({}, '', newUrl);
 
-      const paragraphs = (item.content || '').split('\n').filter(p => p.trim() !== '')
+      const paragraphs = (media.cleanContent || '').split('\n').filter(p => p.trim() !== '')
         .map(p => `<p class="text-slate-200 leading-relaxed text-sm md:text-base">${p}</p>`).join('');
+
+      let mediaBlock = '';
+      if (media.embedInfo) {
+        const aspectClass = media.embedInfo.isShorts
+          ? 'max-w-sm mx-auto aspect-[9/16]'
+          : 'w-full aspect-video';
+        mediaBlock = `
+          <div class="${aspectClass} rounded-2xl overflow-hidden border border-white/15 bg-black shadow-xl">
+            <iframe src="${media.embedInfo.embedUrl}" class="w-full h-full" frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>
+        `;
+      } else {
+        mediaBlock = `
+          <img src="${media.displayImage}" alt="${item.title}" class="w-full max-h-[520px] object-contain bg-[#0B2249] rounded-2xl border border-white/10" />
+        `;
+      }
 
       document.getElementById('articleDetailBody').innerHTML = `
         <div class="space-y-3">
@@ -682,7 +885,7 @@
             <span>${item.readTime}</span>
           </div>
         </div>
-        <img src="${item.image}" alt="${item.title}" class="w-full max-h-[520px] object-contain bg-[#0B2249] rounded-2xl border border-white/10" />
+        ${mediaBlock}
         <div class="space-y-4 pt-2">${paragraphs}</div>
       `;
 
@@ -700,6 +903,7 @@
 
     function closeArticle() {
       document.getElementById('articleModal').classList.add('hidden');
+      document.getElementById('articleDetailBody').innerHTML = '';
       window.history.replaceState({}, '', window.location.pathname);
       activeArticleId = null;
     }
@@ -719,14 +923,14 @@
       const item = allNews.find(n => n.id === activeArticleId);
       if (!item) return;
       const shareUrl = getShareableLink();
-      const text = `*${item.title}*\n📍 ${item.location}\n\nBaca selengkapnya di Pojok Warga:\n${shareUrl}`;
+      const text = `*${item.title}*\n📍 ${item.location}\n\nTonton & baca selengkapnya di Pojok Warga:\n${shareUrl}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
 
     function shareCurrentArticle() {
       const shareUrl = getShareableLink();
       navigator.clipboard.writeText(shareUrl).then(() => {
-        alert('Tautan berita dengan pratinjau foto berhasil disalin!');
+        alert('Tautan liputan dengan pratinjau berhasil disalin!');
       });
     }
 
@@ -801,6 +1005,12 @@
       btn.disabled = true;
       btn.textContent = 'Memproses ke Server...';
 
+      const videoUrl = document.getElementById('inVideoUrl').value.trim();
+      let rawContent = document.getElementById('inContent').value.trim();
+      if (videoUrl) {
+        rawContent = `[VIDEO:${videoUrl}]\n\n` + rawContent;
+      }
+
       const payload = {
         action: editId ? 'editNews' : 'addNews',
         newsId: editId,
@@ -809,7 +1019,7 @@
         location: document.getElementById('inLocation').value.trim(),
         imageBase64: compressedBase64Photo,
         excerpt: document.getElementById('inExcerpt').value.trim(),
-        content: document.getElementById('inContent').value.trim(),
+        content: rawContent,
         isFeatured: document.getElementById('inFeatured').checked,
         pin: document.getElementById('inPin').value.trim()
       };
@@ -833,11 +1043,12 @@
       }
 
       btn.disabled = false;
-      btn.textContent = editId ? 'Simpan Perubahan Berita' : 'Terbitkan Berita & Foto (Admin)';
+      btn.textContent = editId ? 'Simpan Perubahan' : 'Terbitkan Berita / Video (Admin)';
     }
 
     startLiveClock();
     initAdminAccess();
+    fetchLocalWeather();
     fetchNews();
   </script>
 </body>
